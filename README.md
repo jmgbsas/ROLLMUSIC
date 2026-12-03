@@ -1,4 +1,4 @@
-Este programa está publicado bajo la licencia GPL. Version 0.447
+Este programa está publicado bajo la licencia GPL. Version 0.448
 (ver carpeta Licences/RollMusic)
   Funciona bien en WINDOWS 7 a 10 para 64bits, Windows 11 tambien esta bajo prueba. 
  Si hay partes lentas es mi mala tecnica de programacion sorry...se sugiere pulsar las teclas rapidas por mas tiempo para que responda el comando.
@@ -93,5 +93,5 @@ Pulsando F1 aparece un Notepad con Ayuda Basica. En el menu info hay mas ayuda.
 Hubo una conversion del programa de no usar ticks a usarlo por eso la ayuda puede tener partes
 de cuando no tenia ticks, se ira adaptando de a poco..Agregue alguna ayudita para los que estudian
 lenguaje musical y canto como es mi caso,, a medida que lo vaya usando y encuentre monton de errores los
-ire corrigiendo..Tengo casi nada de feedback de modo que los errores los detectare mioentras lo use.
+ire corrigiendo..Tengo casi nada de feedback de modo que los errores los detectare mientras lo use yo.
 y segun mi nececidad pondre mas cosas 

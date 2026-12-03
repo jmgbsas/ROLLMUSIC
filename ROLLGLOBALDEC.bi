@@ -605,8 +605,8 @@ Dim Shared  IndiceInstAlfa(1 to 127) as integer   => _
 116, _
 14  }
 
-Common Shared As  Integer PPQN
-PPQN=96 ''' PPQN=480 VOY HACER VARIABLE AL PPQN SEGUN GUSTO DEL USUARIO
+Common Shared As  Integer PPQN, PPQN_ARCHIVO, PPQN_INI
+''VOY HACER VARIABLE AL PPQN SEGUN GUSTO DEL USUARIO
 Common Shared As float nanchofig
 COMMON Shared As Long eventc, eventM , eventK
 Common Shared As hwnd hwndC, hwndListBox, hwndListEjec, hwndPatronEjec,ParenthWnd
@@ -618,9 +618,9 @@ Common Shared As Integer cargaCancion, pid1,clickpista,ultimo_chequeado,maxposTo
 Common Shared As cairo_t  Ptr c, c2
 Common Shared As Any Ptr surface,surf2, threadCicloEntradaMidi, Screenbuffer,threadmedia,threadsound, threadplaysound,threadmovie,threadSndPuro,threadSilencio,threadon,threadoff
 Screenbuffer=0
-Common Shared as any ptr thread1, thread2,threadPenta,threadcreaPenta, thread3,pubi,threadloop,p1,threadMenu, threadmetronomo,threadsel,threadcanal,threadPer,threadVoz,threadduracion
+Common Shared as any ptr thread1, thread2,threadPenta,threadcreaPenta, thread3,pubi,threadloop,p1,threadMenu, threadmetronomo,threadsel,threadcanal,threadPer,threadVoz,threadduracion, threadcmptrk
 Common Shared As Any Ptr thread4, threadGrabamidi,threadCmd,threadVel,threadDur,threadvol,threadpan,threadeco,threadcoro,threadKey,threadmidi0,threadCargamidi,threadTono,threadIntervalo
-Common Shared As Integer nfont,nmxold,nmyold,nancho,nalto,ndeltaip,nVerEscalasAuxiliares,nVerCifradoAcordes, nretrasoMetronomoCan,nretrasoMetronomoRoll,threadwin, threadPen
+Common Shared As Integer nfont,nmxold,nmyold,nancho,nalto,ndeltaip,nVerEscalasAuxiliares,nVerCifradoAcordes, nretrasoMetronomoCan,nretrasoMetronomoRoll,threadwin, threadPen, threadppqn
 Common Shared As Integer mxold,myold, w,h,grado, HabilitarPatrones,HabilitarMIDIIN,HabilitarMIDIINROLL
 Common Shared As integer ubirtk, ubiroll,trasponer,canalx,parametros,abrirRollCargaMidi,ubiejec,ubionline
 Common Shared As integer ubim4a, ubimp3,ubimid, ubiwav, ubimedia ''muchos mas ubi para audio
@@ -805,8 +805,12 @@ Type rolldat Field=1 'con esto se define roll tendra pan,vol,nota,dur,pb,inst va
      pitchbend   As UByte =0 'z5.pitchbend
      vibrato   As UByte =0   'z5.vibrato ---35
      '---vienen 35 ubyte
-     mas1 As UByte =0
-     mas2 As UByte =0
+''VAMOS A GRABAR EL PPQN ORIGINAL DE GRABACION CASI TODAS LAS GRABACIONES ANTERIORES ESTAN CON 96
+'' UN NUMERO ENTERO O SHORT? DE 4 CIFRAS BYTE TIENE 
+     PPQN1 As UByte =0  ' PPQN ORIGINAL DE GRABACION, LA IDEA ES QUE SI SE CAMBIA EL PPQN , NO USARLO EN EL PLAY, 
+     PPQN2 As UByte =0  ' EL ORIGINAL SE USARA PARA PLAY Y EN LA PROXIMA GRABACION SE HARA CON EL NUEVO PPQN DESDE OTRO VECTOR CERCANO AL PPQN NUEVO
+'' O SEA EJ ORIGINAL PPQN=96 SE CAMBIA A 1024. Y 1024/96=10,6666. SE USA FACTOR 10=> NUEVO PPQN=960..PODRIAMOS HACER UN NUEVO ROLL
+'' GUARDAR EVENTOS CON DURACION, PARA CONVERTIR SOLO DEBO AGREGAR 10 VECES VACIOS SIN NINGUNA NOTA 
      mas3 As UByte =0
      mas4 As UByte =0
      mas5 As UByte =0
@@ -982,3 +986,15 @@ Common Shared As Double  tickUsuario
 FactortiempoPatron=1 
 tickUsuario=60/(tiempoPatron*PPQN*FactortiempoPatron)
 Dim Shared As Integer nroPartesNotaOld=0 ,YdelultimoOn=0,XdelultimoOn=0
+Declare Sub LlenarDurXTick()
+'' si uso double tarda mucho 9 segundos en arrancar!! uso float
+Declare Sub llenarSigLineaGrupo (ByVal j1 As Integer, ByVal delta As float)
+Declare Sub llenar4567tillo (ByVal j1 As Integer, ByVal delta As float)
+reDim Tracknuevo  (1 To 1,1 To lim3) As poli ' tracks para COMPRIMIR
+COMMON SHARED As Integer LLAMA_BARREPENTA
+LLAMA_BARREPENTA=0
+Common Shared As Integer INICIO_BARRIDO,SALTOS_BARRIDO
+SALTOS_BARRIDO=70
+INICIO_BARRIDO=0
+Declare Sub arrancarpantalla()
+Declare Sub detenerpantalla()

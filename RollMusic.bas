@@ -105,7 +105,9 @@ On Error Goto errorhandler
 ' da numeros http://midi.teragonaudio.com/tutr/bank.htm
 'http://midi.teragonaudio.com/progs/software.htm
 ' --------------------------------------------
-nroversion="0.447 fix ejecucion por teclado MIDI-IN, se abria un port default hacia consumir mucha cpu al Syntetizador, Prio.exe se actualizo"
+nroversion="0.448 cambiar de PPQN en forma transparente lso vectores Track y Roll el play debe andar a la misma velocidad, SALTOS DE PANTALLA"
+'' seguir con Case 1130 ctrlsub 
+'' 0.447 fix ejecucion por teclado MIDI-IN, se abria un port default hacia consumir mucha cpu al Syntetizador, Prio.exe se actualizo"
 '' 0.446 se corrige como pulsar doble puntillo  Ej; I: usamos Bloqueo de Maysuculas, Mayuscula Derecha da lo mismo que MAyuscula Izquierda"
 '' SEGUIR ROLLDEC 533..cuatrillo quintillo sestillo septillo
 '' 0.445 Correccion Tresillos!, indicacion de las lineas sup (( e inf )) de un pentagrama"

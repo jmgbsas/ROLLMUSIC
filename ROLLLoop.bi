@@ -444,11 +444,11 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                          
                          ''''-------------------------------------------------------------------
                          ''''-------------------------------------------------------------------
-                         If (indf >= 1 And indf <= 185) Or indf=190  Then ' OLD REPUESTO12-03-2025 185=N roll sin duraciones
+                         If (indf >= 1 And indf <= 185) Or (indf>=190 And indf <= 225) Then ' OLD REPUESTO12-03-2025 185=N roll sin duraciones
                          Else
                               indf=181
                          EndIf ' t no puede quedar en un scope dsitinto se hace shared
-                         If (indfaux >= 1 And indfaux <= 185) Or indfaux=190  Then ' OLD REPUESTO12-03-2025 185=N roll sin duraciones
+                         If (indfaux >= 1 And indfaux <= 185) Or (indfaux >= 190  And indfaux <= 225) Then ' OLD REPUESTO12-03-2025 185=N roll sin duraciones
                          Else
                               indfaux=181
                          EndIf ' t no puede quedar en un scope dsitinto se hace shared
@@ -525,7 +525,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                               '  fileflush(-1)
                               ' lineas de pulso CELESTE NOVA CONFUNDE CON CTRL-N cairo_set_source_rgba(c, 0.5, 0.8, 1, 1)
                             If compas(n).nro =0  Then ' que no escriba sobre los ticks
-                              If Compas(n).pulso = 96 And Compas(n).Posi <> n Then '''negras
+                              If Compas(n).pulso = PPQN And Compas(n).Posi <> n Then '''negras
                                   ' cairo_set_line_width(c, 0.5)
                                    cairo_set_source_rgba(c, 0.7, 0.7, 0.7, 1)  '' GRIS ?
 
@@ -1039,8 +1039,6 @@ fileflush(-1)
      
 End Sub
 
-
-
 Sub barrePenta (c As cairo_t Ptr, Roll as inst  )
      '------------------
      '''NroCol=(ANCHO / anchofig ) - 4 07-03 lo puse pero no se si ahce cancelar
@@ -1069,7 +1067,7 @@ Sub barrePenta (c As cairo_t Ptr, Roll as inst  )
           End If
         ' Sleep 3 
      Next i
-     Sleep 5
+     '''Sleep 15
      
 End Sub
 
@@ -1394,9 +1392,12 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                
           End If
 
+''VAMOA A LLAMAR ESTA RUTINA CADA TANTOS MILISEGUNDOS
+'' CADA 10 MSEG VEREMOS
 
-   
+ 
            If (terminar=NO_TERMINAR_BARRE_PANTALLA Or Parar_De_Dibujar=NO)  Then
+                 
                '''''       Print #1,"DESDE HASTA ", desde , hasta
                   ''    MutexLock MutexSincro
                 Dim i As Integer
@@ -1435,10 +1436,23 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                     cairo_stroke(cm) ' cm despues de c sino crash
                 End If
                 '''MutexUnLock MutexSincro
+                If   INICIO_BARRIDO >=1 Then
+                     detenerpantalla()
+                     INICIO_BARRIDO =0
+                Else
+                     INICIO_BARRIDO=INICIO_BARRIDO+1    
+                EndIf
+           Else
+              INICIO_BARRIDO=INICIO_BARRIDO+1
+                If   INICIO_BARRIDO >=SALTOS_BARRIDO Then ''02-12-2026 70 veces menos de escritura a pantalla
+                     arrancarpantalla()
+                     INICIO_BARRIDO =0
+                EndIf
+  
            EndIf
                  
           ScreenUnLock()
-            
+
             ''' Sleep 41   ''' a 48 FPS ,,,,41ms -> 24 FPS, 16ms -> 60 FPS , 21ms-> 48 FPS  22-07-2026
           
           
@@ -1463,7 +1477,7 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                ''#define THREAD_PRIORITY_BELOW_NORMAL   // -1
                ''#define THREAD_PRIORITY_NORMAL         // 0
                ''#define THREAD_PRIORITY_HIGHEST        // + 2
-               ''#define THREAD_PRIORITY_ABOVE_NORMAL   // + 1
+               ''#define THREAD_PRIORITY_ABOVE_NORMAL   // + 1 30
                ''#define THREAD_PRIORITY_TIME_CRITICAL  // 15 or 31
                ''#define THREAD_PRIORITY_IDLE           // 1 or 16
                
@@ -1601,7 +1615,8 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                     lockip=2
                     cierroedit= 0
                     cierroedit= 0
-                    terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+                    '''terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+                    arrancarpantalla()
                End If
                
                If MultiKey(SC_LSHIFT) And MultiKey(SC_V)   Then ' ver parametros SIEMPRE ,,,roll durente play
@@ -1776,7 +1791,7 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                End If
                
                
-               ' UNA NEGRA SON 96, CORCHEA 48, SEMICORCHEA 24, FUSA 12, NOS MOVEMOS CON FUSA EN TICKS00
+               ' UNA NEGRA SON PPQN, CORCHEA PPQN/2, SEMICORCHEA PPQN/4, FUSA 12, NOS MOVEMOS CON FUSA EN TICKS00
                If MultiKey(SC_CONTROL) And lockhoriz=0 Then
                     If MultiKey (SC_RIGHT) Then
                          If COMEDIT=LECTURA Then
@@ -2979,7 +2994,8 @@ Print #1, "SE AJUSTA BORRARNOTALIBREMENTE=1 "
                     resumen=0 ' quita separacion de notas
                     copiar=0
                     vdur=0:vnota=0
-                    terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+                    ''terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+                    arrancarpantalla()
                     MOV_FLAG=0:CPlay=NO:Playb=NO:medio_metronomo_on=FALSE
                     MENSAJE_TEMPORARIO = ""
                     SeleccionarNuevaNota=FALSE
@@ -3967,22 +3983,28 @@ EndIf
                                    '  pmTk(ntk).MaxPos=MaxPos
                                    
                                    
-                                   '--- AUMENTO DE CAPACIDAD DEL VECTOR EN 18000 POSICIONES  3 min
-                                   If CantTicks - MaxPos < 2000 Then
+                                   '--- AUMENTO DE CAPACIDAD DEL VECTOR  4 min activar banderas
+                                   If CantTicks - MaxPos < PPQN * 16  Then ''4 compases en 4/4
+                                      ''terminar=NO_TERMINAR_CON_DATOS_CARGADOS
+                                      ''Parar_De_Dibujar=SI
+                                      detenerpantalla()
                                         Print #1,"hace backup....." ' si no hay nombre usa fecha"
                                         If intentos=0 Then
                                              LLAMA_GRABAR_ROLL("",intentos)
                                         End If
                                         ''GrabarRoll() ''hacer un backup !!!
-                                        Sleep 1000,1
+                                        ''' Sleep 1000,1 es un mismo hilo no ahce falta
                                         intentos=0
-                                        CantTicks=CantTicks + 10000 ' incremento el tamaño en 18000 posiciones =3 min
+                                        CantTicks=CantTicks + PPQN * 240 ' incremento el tamaño en 4  min
                                         ReDim Preserve (Roll.trk ) (1 To CantTicks,NB To NA)
                                         ReDim Preserve compas(1 To CantTicks)
                                         ReDim Preserve (RollAux.trk) (1 To CantTicks, NB To NA)
                                         ' ¿a que ntk apunta al 0 o al de cancion ?
                                         Print #1,"REDIM EN NUCLEO DE TRACK NTK= ", ntk
                                         ReDim Preserve (Track(ntk).trk)(1 To CantTicks,1 To lim3)
+                                      ''terminar=NO_TERMINAR_BARRE_PANTALLA
+                                      ''Parar_De_Dibujar=NO
+                                      arrancarpantalla()
                                    End If
                                    
                                    '' ESTO ME UBICA EN QUE RENGLON DE LA OCTaVA ESTOY SN USAR EL MOUSE

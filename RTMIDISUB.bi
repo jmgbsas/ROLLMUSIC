@@ -1,6 +1,128 @@
 On  Error GoTo errorrtmidi
 #include once "win/mmsystem.bi"
+'-------------------------
+''Dim Shared As integer DurXTick (0 To 207) => {0, _  ' 0 cambiado a 1 9-05-2025
+''384, 192, 96 , 48, 24, 12, 6,  3,  2, _      ' 1  9
+''480, 240, 120, 60, 30, 15, 7,  4,  2, _     ' 10 18
+''576, 288, 144, 72, 36, 18, 9,  4,  2,_      ' 19 27
+''672, 336, 168, 84, 42, 21, 10, 5,  3, _     ' 28 36
+''256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 37 45
+''384, 192, 96 , 48, 24, 12, 6,  3,  2, _      ' 46 54
+''480, 240, 120, 60, 30, 15, 7,  4,  2, _     ' 55 63
+''576, 288, 144, 72, 36, 18, 9,  4,  2, _     ' 64 72
+''672, 336, 168, 84, 42, 21, 10, 5,  3, _     ' 73 81
+''256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 82 90
+''384, 192, 96 , 48, 24, 12, 6,  3,  2, _      ' 91 99
+''480, 240, 120, 60, 30, 15, 7,  4,  2, _     ' 100 108
+''576, 288, 144, 72, 36, 18, 9,  4,  2, _     ' 109 117
+''672, 336, 168, 84, 42, 21, 10, 5,  3, _     ' 118 126
+''256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 127 135
+''384, 192, 96 , 48, 24, 12, 6,  3,  2, _      ' 136 144
+''480, 240, 120, 60, 30, 15, 7,  4,  2, _     ' 145 153
+''576, 288, 144, 72, 36, 18, 9,  4,  2, _     ' 154 162
+''672, 336, 168, 84, 42, 21, 10, 5,  3, _     ' 163 171
+''256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 182 180 
+''  0,   0,   0,  0,  0, 0 , 0 , 0 , 0, _     ' 181 189
+''  0,   0,   0,  0,  0, 0 , 0 , 0 , 0, _     ' 190 198  CUATRILLO
+'' 76,  38,  19,  0,  9, 0 , 0 , 0 , 0 }   ' 199 207 (76.8, 38.4, 19.2, 9.6, 4.8, 2.4) QUINTILLO
+''HARA FALTA VARIOS GRUPOS DE 36, PARA CUATRILLOS, QUINTILLOS, SEISILLOS
+''QUINTILLO 
+'' 380 (+4), 190 (+2) , 95 (+1) ,45(+3)    ,20(+4) , 10(+2) , 5(+1)
+'' 76*4+77 , 38*3+39*2, 19*4+20 ,9*3+10+11 ,2*4+3*5, 2*3+3*2, 3*1+2*2 
+'--------------------------------------------------------------------
+Sub llenar1erLineaGrupo(ByVal j1 As Integer)
+Dim i1 As Integer
 
+  DurXTick(j1+1)=PPQN*4 
+  DurXTick(j1+2)=PPQN*2
+  DurXTick(j1+3)=PPQN
+  DurXTick(j1+4)=PPQN/2
+  DurXTick(j1+5)=PPQN/4
+  DurXTick(j1+6)=PPQN/8
+  DurXTick(j1+7)=PPQN/16
+  DurXTick(j1+8)=PPQN/32
+  DurXTick(j1+9)=PPQN/64
+
+End Sub
+
+Sub llenarSigLineaGrupo (ByVal j1 As Integer, ByVal delta As float)
+Dim As Integer i1
+' siguiente grupo
+ 
+  DurXTick(j1+1)=DurXTick(1) * delta
+  DurXTick(j1+2)=DurXTick(2) * delta
+  DurXTick(j1+3)=DurXTick(3) * delta
+  DurXTick(j1+4)=DurXTick(4) * delta
+  DurXTick(j1+5)=DurXTick(5) * delta
+  DurXTick(j1+6)=DurXTick(6) * delta
+  DurXTick(j1+7)=DurXTick(7) * delta
+  DurXTick(j1+8)=DurXTick(8) * delta
+  DurXTick(j1+9)=DurXTick(9) * delta
+
+end Sub
+'---------------------------------
+Sub llenar4567tillo (ByVal j1 As Integer, ByVal delta As float)
+  DurXTick(j1+1)=DurXTick(1) * delta
+  DurXTick(j1+2)=DurXTick(2) * delta
+  DurXTick(j1+3)=DurXTick(3) * delta
+  DurXTick(j1+4)=DurXTick(4) * delta
+  DurXTick(j1+5)=DurXTick(5) * delta
+  DurXTick(j1+6)=DurXTick(6) * delta
+  DurXTick(j1+7)=DurXTick(7) * delta
+  DurXTick(j1+8)=DurXTick(8) * delta
+  DurXTick(j1+9)=DurXTick(9) * delta
+
+
+End Sub
+Sub LlenarDurXTick()
+'PPQN ES LOS TICKS PARA UNA NEGRA
+' 1er grupo
+'' no hace falta se sobreescribe y la linea 181 no se escribe nunca es 0 
+''' -> Erase DurXTick
+Dim As Integer i1, j1 
+'For j1=1 To 225
+'  i1=i1+1
+'  Print #1, DurXTick(j1);" ";
+'  If i1=9 Then
+'    Print #1,
+'    i1=0
+'  EndIf
+'Next j1
+'Print #1,"--------------------------------------"
+ 'rmamos las 5 lineas del 1er grupo
+llenar1erLineaGrupo (0)
+llenarSigLineaGrupo ( 9, 1.25)
+llenarSigLineaGrupo (18, 1.5)
+llenarSigLineaGrupo (27, 1.75)
+llenarSigLineaGrupo (36, 2/3)
+
+'Copiamos los otros 3 bloques idénticos (46..180)    
+  For j1 = 1 To 3  '' bloques de 45        
+    For i1 = 1 To 45
+       DurXTick(j1 * 45 + i1) = DurXTick(i1)
+    Next i1    
+  Next j1
+
+
+
+llenar4567tillo (189, 1/4)
+llenar4567tillo (198, 1/5)
+llenar4567tillo (207, 1/6)
+llenar4567tillo (216, 1/7)
+'' verificacion tabla ppqn
+i1=0
+For j1=1 To 225
+  i1=i1+1
+  Print #1, DurXTick(j1);" ";
+  If i1=9 Then
+    Print #1,
+    i1=0
+  EndIf
+Next j1
+
+
+End Sub
+'------------------------
 Function BrowseCallback(ByVal hWnd As HWND, _
      ByVal uMsg As UINT, _
      ByVal lParam As LPARAM, _
@@ -784,7 +906,7 @@ ntkp=1
      Print #1,"'------------------------------------------"
      
      ntk=0
-     On Local Error GoTo fail
+     On Local Error GoTo fail 
      '''VerMenu=0
      '''  Print #midiplano, "0 Meta TrkName "; Chr(34); "Piano";Chr(34)
      '''en una camcion debere poner el nombre del track y no el default piano
@@ -907,13 +1029,15 @@ ntkp=1
      ''27-04-2026 trampa para detener el barrido y el play a la vez pero no borrar la pantall
      '' y se quede esperando te cague...jaja
      If metronomoPistas_si=3   Then '27-04-2026
-          terminar=NO_TERMINAR_CON_DATOS_CARGADOS : Parar_De_Dibujar=SI
+          ''terminar=NO_TERMINAR_CON_DATOS_CARGADOS : Parar_De_Dibujar=SI
+          detenerpantalla()
           For x3 As Integer=1 To ritmo
                '' note , vel , canal , portsal ,i1, NroEvento
                '' el canal al pasar por el codigo es (canal -1) , el 10 es el 9
                noteon(77,120,9,0,1,1) '' NOTA VEL ,CANAL, PORTSAL
                If x3=1 then
-                    terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+                  ''terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+                  arrancarpantalla() 
                End If
                
                duracion(Timer, (60/(tiempoPatron)) / FactortiempoPatron)

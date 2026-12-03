@@ -277,11 +277,39 @@ Const NEWLINE = !"\n"
 ' eldela figura mas pequeï¿½a=128 ticks...40 * 128 = 5120 por minuto.
 ' Si deseo un secuecnia de CantMin minutos
 tempo=121  ' negra=120
-CantMin=15
+CantMin=4
+''-----------------RUTINAS PARA CARGAR Y/O GRABAR TABLA PPQN DISTINA DE 96
+' Declaración global de tu tabla (ajustá los índices si usás 0 To 224)
+'''Dim Shared TablaPPQN(1 To 225) As Integer
+'''Dim Shared PPQN_Actual As Integer
+
+' --- GRABAR (se llama solo cuando el usuario cambia el PPQN) ---
+Sub GuardarTablaPPQN(ByVal ppqn As Integer)
+    Dim f As Integer = FreeFile
+    If Open(ROLLDIR + "ppqn.dat" For Binary Access Write As #f) = 0 Then
+        Put #f, , ppqn
+        Put #f, , DurXTick()   ' Vuelca los 225 Double de una sola vez
+        Close #f
+    End If
+End Sub
+
+' --- CARGAR AL INICIO (tarda < 1 ms) ---
+Function CargarTablaPPQN() As Integer
+    Dim f As Integer = FreeFile
+    If Open(ROLLDIR +"ppqn.dat" For Binary Access Read As #f) = 0 Then
+        Get #f, , PPQN
+        Get #f, , DurXTick()   ' Carga los 225 Double directo a RAM
+        Close #f
+        Return PPQN ' Éxito
+    End If
+    Return 0 ' No existía el archivo (primera vez)
+End Function
+
 '--------------LECTURA ROLLMUSIC.INI ADELANTADO
 
 Dim As String sfont,smxold,smyold,sancho,salto,sdeltaip,sVerEscalasAuxiliares,sanchofig,_
-sVerCifradoAcordes, sretrasoMetronomoCan,sretrasoMetronomoRoll,sBatchGraficoOCtrl,sPORT_MICROSOFT
+sVerCifradoAcordes, sretrasoMetronomoCan,sretrasoMetronomoRoll,sBatchGraficoOCtrl,sPORT_MICROSOFT,_
+sPPQN, sSALTOS_BARRIDO
 
 ffini=3
 If  Open (ROLLDIR + "RollMusic.ini" For Input As #ffini) <> 0 Then
@@ -303,6 +331,8 @@ Line Input #ffini, sretrasoMetronomoCan
 Line Input #ffini, sretrasoMetronomoRoll
 Line Input #ffini, sBatchGraficoOCtrl
 Line Input #ffini, sPORT_MICROSOFT
+Line Input #ffini, sPPQN
+Line Input #ffini, sSALTOS_BARRIDO
 'Print #1,"sfont, smxold, smyold,sANCHO,sALTO..  ",sfont, smxold, smyold,sancho,salto,sdeltaip,sVerEscalasAuxiliares,sanchofig
 
 CLOSE ffini
@@ -323,6 +353,9 @@ nretrasoMetronomoCan=ValInt(sretrasoMetronomoCan)
 nretrasoMetronomoRoll=ValInt(sretrasoMetronomoRoll)
 BatchGraficoOCtrl=ValInt (sBatchGraficoOCtrl)
 PORT_MICROSOFT=ValInt(sPORT_MICROSOFT) ' 0 deshabilitado
+PPQN=ValInt(sPPQN)
+SALTOS_BARRIDO=ValInt (sSALTOS_BARRIDO)
+
 Print #1,"EN LA CARGA DE ROLLMUSIC BatchGraficoOCtrl ",BatchGraficoOCtrl
 '   BatchGraficoOCtrl=CTRL     3
 '   BatchGraficoOCtrl=GRAFICO  0
@@ -585,6 +618,25 @@ If desde = 0 And hasta = 0  And instancia=ARG0_EN_LINEA Then
      'pmTk(ntk).hasta=hasta
 End If
 ' calculo teorico a tiempopatron 60, 1 SEG 192 DIVISIONES
+
+If PPQN=0 Or PPQN=96 Then '' SOLO AL INICIO DESPUES DE CARGAR ROLLMUSIC.INI
+'' Y ANTES DE CARGAR CUALQUIER ROLL O TRACK
+Print #1, "AJUSTA PPQN A 96"
+   PPQN=96 
+Else
+Print #1, " PPQN LEIDO DE ROLLMUSIC.INI NO CAMBIAMOS EL DEL ARCHIVO SI TIENE OTRO"; PPQN
+ PPQN_INI=PPQN
+ Dim As Short rta
+   rta=CargarTablaPPQN()
+Print #1, "CARGO PPQN DE TABLA ";rta
+   If RTA=0 Then
+     LlenarDurXTick()
+     GuardarTablaPPQN(PPQN)
+   Else
+     PPQN=rta
+   EndIf  
+EndIf
+
 CantTicks=cantMin * PPQN *tiempoPatron'  (15 MIN * 60 * PPQN) = 299520
 ' 60 seg * 96 divisiones= 5760 divisiones en 1 min
 ' Y 3W LA MENOR FIGURA 3W DE LA 5ta LINEA de tresillos
@@ -714,7 +766,7 @@ ReDim (Track(32).trk ) (1 To Ctres,1 To lim1)
 ' ENTONCES EN PLAYALL RECORRO TRACKS PERO NO EL DE VISUALIZACION,,,,,VEREMOS.,
 
 ReDim (RollAux.trk) ( 1 To CantTicks,NB To NA )
-CantCompas = 40 * CantMin
+''' no se usa CantCompas = 40 * CantMin
 ' 600 COMPASES DE 32 POSICIONES 14,74 MBYTES , 235 MBYTES 16 TRACKS
 ' si  I=160 -> O=40 , 40 compases/min en 15 min=600 compases
 ' 600 * 128ticks maximo de H = 76800 ticks
@@ -1041,17 +1093,17 @@ Function InputBoxJmg(ByRef Caption As STRING, ByRef Message As STRING, ByRef Def
      EnumDisplaySettings( 0, ENUM_CURRENT_SETTINGS, @InputBoxJmg_.dm(0))
      #Ifdef UNICODE
           InputBoxJmg_.hWnd  = CreateWindowEx(0, "#32770", *Caption, WS_TILED Or WS_VISIBLE, InputBox_.dm(0).dmPelsWidth/2-155, InputBox_.dm(0).dmPelsHeight/2-70, 310, 170, 0, 0, 0, 0 )
-          InputBoxJmg_.hWnd1 = CreateWindowEx(WS_EX_CLIENTEDGE, "Edit", *DefaultString, WS_CHILD Or WS_VISIBLE Or WS_EX_TOPMOST Or flag, 10, 33, 275, 50, InputBox_.hwnd,0,0,0)
+          InputBoxJmg_.hWnd1 = CreateWindowEx(WS_EX_CLIENTEDGE, "Edit", *DefaultString, WS_CHILD Or WS_VISIBLE Or WS_EX_TOPMOST Or flag, 10, 33, 375, 50, InputBox_.hwnd,0,0,0)
           InputBoxJmg_.hWnd2 = CreateWindowEx(0, "Button", "OK", WS_CHILD Or WS_VISIBLE, 106, 100, 90, 25, InputBox_.hwnd,0,0,0)
-          InputBoxJmg_.hWnd3 = CreateWindowEx(0, "Static", *Message, WS_CHILD Or WS_VISIBLE, 10, 10, 275, 20, InputBox_.hwnd,0,0,0)
+          InputBoxJmg_.hWnd3 = CreateWindowEx(0, "Static", *Message, WS_CHILD Or WS_VISIBLE, 10, 10, 475, 20, InputBox_.hwnd,0,0,0)
      #Else
           InputBoxJmg_.hWnd  = CreateWindowEx(0, "#32770", Caption, WS_TILED Or WS_VISIBLE, InputBoxJmg_.dm(0).dmPelsWidth/2-155, InputBoxJmg_.dm(0).dmPelsHeight/2-70, 310, 170, 0, 0, 0, 0 )
-          InputBoxJmg_.hWnd1 = CreateWindowEx(WS_EX_CLIENTEDGE, "Edit", DefaultString, WS_CHILD Or WS_VISIBLE Or WS_EX_TOPMOST Or flag, 10, 33, 275, 50, InputBoxJmg_.hwnd,0,0,0)
+          InputBoxJmg_.hWnd1 = CreateWindowEx(WS_EX_CLIENTEDGE, "Edit", DefaultString, WS_CHILD Or WS_VISIBLE Or WS_EX_TOPMOST Or flag, 10, 33, 375, 50, InputBoxJmg_.hwnd,0,0,0)
           InputBoxJmg_.hWnd2 = CreateWindowEx(0, "Button", "OK", WS_CHILD Or WS_VISIBLE, 106, 100, 90, 25, InputBoxJmg_.hwnd,0,0,0)
-          InputBoxJmg_.hWnd3 = CreateWindowEx(0, "Static", Message, WS_CHILD Or WS_VISIBLE, 10, 10, 275, 20, InputBoxJmg_.hwnd,0,0,0)
+          InputBoxJmg_.hWnd3 = CreateWindowEx(0, "Static", Message, WS_CHILD Or WS_VISIBLE, 10, 10, 475, 20, InputBoxJmg_.hwnd,0,0,0)
      #EndIf
      
-     InputBoxJmg_.size  = -MulDiv(10, GetDeviceCaps(CreateDC("DISPLAY",0,0,0), LOGPIXELSY), 72)
+     InputBoxJmg_.size  = -MulDiv(10, GetDeviceCaps(CreateDC("DISPLAY",0,0,0), LOGPIXELSY), 82)
      InputBoxJmg_.font  = CreateFont(InputBoxJmg_.size,0,0,0,0,1,0,0,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH Or FF_DONTCARE,"Times New Roman")
      SendMessage(InputBoxJmg_.hWnd3,WM_SETFONT,Cast(WPARAM,InputBoxJmg_.font),0)
      InputBoxJmg_.font1 = CreateFont(InputBoxJmg_.size,0,0,0,0,0,0,0,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH Or FF_DONTCARE,"Times New Roman")
@@ -1111,3 +1163,16 @@ End Function
 Dim Shared As Integer event, movie,MOV_FLAG_M
 Dim Shared As integer lugarPos
 Dim Shared As HWND  hwndMEDIA,hwndTG,hwndSndPuros
+
+Sub detenerpantalla()
+
+ terminar=NO_TERMINAR_CON_DATOS_CARGADOS 
+ Parar_De_Dibujar=SI
+
+End Sub
+
+Sub arrancarpantalla()
+ terminar=NO_TERMINAR_BARRE_PANTALLA 
+ Parar_De_Dibujar=NO
+
+End Sub

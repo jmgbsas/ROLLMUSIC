@@ -518,7 +518,7 @@ Sub CargarTrack(Track() As sec, ByRef ntk As Integer , ByRef ubirtk As Integer) 
      ' solo carga track no lo pasa a Vector de Visualizacion. ntk debe venir informado
      ' para cargar desde disco un track se usa esta sub y luego TrackaRoll para verlo
      ' y editarlo, ubirtk es si al carga se hace por argv desde el explorer en disco
-     'abrirRoll=0
+     'abrirRoll=0 
      cargacancion=NO_CARGAR_PUEDE_DIBUJAR 'PUEDE DIBUJAR PORQUE NO HAY REDIM  DE ROLL
      ' NO CARGAR CANCION PORQUE SON TRACKS...Y ACA CARGAMOS UN SOLO TRACK..
      ''TRACKCARGADO =FALSE ' CONTROL DE TRACK(0)
@@ -660,7 +660,7 @@ Sub CargarTrack(Track() As sec, ByRef ntk As Integer , ByRef ubirtk As Integer) 
      '  hasta=pmTk(ntk).hasta
     CantMin=CInt(grabaLim.sonido)
      If CantMin=0 Then
-        CantMin=10
+        CantMin=2
      EndIf
 
      desde=3:hasta=8
@@ -713,7 +713,7 @@ Sub CargarTrack(Track() As sec, ByRef ntk As Integer , ByRef ubirtk As Integer) 
      
      pmTk(ntk).canalsalida = graba3.nnn  ' as poli es trck
      Print #1,"cargatrack pmTk(ntk).canalsalida, ntk ",pmTk(ntk).canalsalida,ntk
-     canalx=graba3.nnn
+     canalx=graba3.canal
      pmTk(ntk).portout= graba3.dur
      Print #1,"PORTOUT, NTK "; pmTk(ntk).portout, ntk
      portout = CInt(graba3.dur)
@@ -731,7 +731,7 @@ Sub CargarTrack(Track() As sec, ByRef ntk As Integer , ByRef ubirtk As Integer) 
      pmTk(ntk).pan=graba3.pan
      Globalpan= graba3.pan
      
-     pmTk(ntk).coro=graba3.canal
+     pmTk(ntk).coro=graba3.nnn
      Globalcoro= graba3.canal
      
      pmTk(ntk).ejec=graba3.ejec
@@ -779,6 +779,21 @@ Sub CargarTrack(Track() As sec, ByRef ntk As Integer , ByRef ubirtk As Integer) 
      If tiempoPatron = 0 Then
           tiempoPatron = 60
      End If
+'--------------
+     mit.tp1 = graba4.nnn
+     mit.tp2  = graba4.tick
+
+     PPQN_ARCHIVO=CInt(mit.ST)
+     Print #1,"CARGARTRACK PPQN_ARCHIVO ",PPQN_ARCHIVO
+If PPQN <> PPQN_ARCHIVO And PPQN_ARCHIVO > 0 Then '' PPQN DE ROLLMUSIC.INI
+   PPQN = PPQN_ARCHIVO  '' RESPETAMOS EL DEL ARCHIVO, SI SE DESEA CAMBIAR SE HACE POR MENU
+   Print #1,"SE CARGA PPQN DE ARCHIVO ";PPQN
+'' procesamos el  PPQN de archivo
+   LlenarDurXTick()
+   GuardarTablaPPQN(PPQN)
+EndIf
+
+
       CantTicks=CantMin * PPQN *tiempoPatron '''pmTk(ntk).Ticks 15 min
      ' NO TOMAMOS LOS SOLO PARA EL CALCULO DE LA MAXPOS
      If CantTicks < pmTk(ntk).MaxPos And ubisolo=0 Then
@@ -1105,8 +1120,9 @@ Sub ActualizarRollyGrabarPistaTrk (funcion As String, nroejec As Integer)
           Print #1, " ntk definitivo grabar trk cancion ";ntk
           Print #1 , "nombre ", titulosTk(ntk)
      End If
-     terminar=NO_TERMINAR_CON_DATOS_CARGADOS ''1204-2026
-     Parar_De_Dibujar=SI
+     ''terminar=NO_TERMINAR_CON_DATOS_CARGADOS ''1204-2026
+     ''Parar_De_Dibujar=SI
+     detenerpantalla() 
      cargaCancion=CARGAR_NO_PUEDE_DIBUJAR
      
      Maxpos=pmTk(ntk).MaxPos
@@ -1450,8 +1466,9 @@ Sub ActualizarRollyGrabarPistaTrk (funcion As String, nroejec As Integer)
      Print #1,"fin ActualizarRollyGrabarPistaTrk"
      Print #1, "VER SI GRABO A DISCO "
      Print #1, "/////////////////////////////////////////////////"
-     terminar=NO_TERMINAR_BARRE_PANTALLA
-     Parar_De_Dibujar=NO
+     ''terminar=NO_TERMINAR_BARRE_PANTALLA
+     ''Parar_De_Dibujar=NO
+     arrancarpantalla()
      cargaCancion=NO_CARGAR_PUEDE_DIBUJAR
      
      Exit Sub
@@ -1608,6 +1625,25 @@ Sub copiaTrackaTrack(Track() As sec ,ntkrecibe As integer,ntkda As Integer)
           Next i2
      Next i1
 End Sub
+
+
+Sub copiaTrackPoliaTrackSec(Trackpoli() As poli ,ntkrecibe As Integer, MaxPosnuevo As integer)
+
+ReDim (Track(ntkrecibe).trk ) (1 To MaxPosnuevo,1 To lim3)
+print #1,"maxposnuevo expandido ";MaxPosnuevo
+
+pmTk(ntk).MaxPos=MaxPosnuevo
+     Dim As Integer i1,i2
+     For i1=1 To MaxPosnuevo ' de Roll que deberia ser el PmTk(ntk).maxpos....verificar
+          For i2= 1 To lim3
+               Track(ntkrecibe).trk(i1,i2)=Trackpoli(i1,i2)
+          Next i2
+     Next i1
+
+End Sub
+
+
+
 '--------------------------------------------------
 sub GrabarCopiadePista()
      ' variables globales nombre, ntk
@@ -1701,8 +1737,9 @@ sub GrabarCopiadePista()
      ' funcion copiapista
      ActualizarRollyGrabarPistaTrk ("copiapista", 0)
      cargaCancion=NO_CARGAR_PUEDE_DIBUJAR
-     terminar=NO_TERMINAR_BARRE_PANTALLA
-     Parar_De_Dibujar=NO
+     ''terminar=NO_TERMINAR_BARRE_PANTALLA
+     ''Parar_De_Dibujar=NO
+     arrancarpantalla()
      ntkcarga=0
      
      Print #1,"FIN GrabarCopiaPista nueva ",ntk
@@ -1901,12 +1938,12 @@ Sub RollaTrack (Track() As sec, ntk As Integer,Roll As inst)
      Dim As Integer j,i3,i2,i1
      '------------------------------------------
      ' basada en ActualizarRollyGrabarPistaTrk pero en un solo paso, dejare una aola ? veremos
-     ReDim (Track(ntk).trk ) (1 To MaxPos+2000,1 To lim3) ''01-07-2026 incremento para borrarzona
+     ReDim (Track(ntk).trk ) (1 To MaxPos+PPQN*20 ,1 To lim3) ''01-07-2026 incremento para borrarzona
      Erase mel_undo, undo_acorde,undo_kant_intervalos
      mel_undo_k=0: ig=0:cnt_acor=0
      ' `PODRIA USAR UN TEMP Y LUEGO COPIAR COMO SE HACE EN ACTUALIZARROLLATRACKYGRABAR
      ' Y ASI UNIFICARIAMOS
-     ReDim RollTemp (1 To Maxpos+2000, NB To NA) As datsec
+     ReDim RollTemp (1 To Maxpos+PPQN*20, NB To NA) As datsec
      '1) 1ER COPIA PENALIDAD OJO DE ROLL A ROLLtEMP
      For i2 = 1 To MaxPos
           For i1 = NB To NA
@@ -1914,7 +1951,7 @@ Sub RollaTrack (Track() As sec, ntk As Integer,Roll As inst)
           Next i1
      Next i2
      
-     ReDim TrkTemp (1 To MaxPos+2000,1 To lim3) As poli 'definimos un Track temporario 01-07-2026 incremento maxpos 
+     ReDim TrkTemp (1 To MaxPos+PPQN*20 ,1 To lim3) As poli 'definimos un Track temporario 01-07-2026 incremento maxpos 
      ' no usamos RollaTrack porque son distintas estructuras RollaTrack usa sec
      ' vector de tracks a solo usamos un track as poli, de modo que dejaremos
      ' un codigo casi duplicado condensado seri amas engorroso creo
@@ -2091,7 +2128,7 @@ Sub TrackaRoll (Track() As sec, ByVal ntk As Integer, Roll As inst, funcion As S
      ' pantalla ok al dar TAB con cancion y metronomo pero se detiene el playcancion porque¿?
      Print #1,"-------------ARRANCA TRACKAROLL---------------------------------"
      Print #1,"NTK Y nombre que llego a TrackaRoll ",ntk ,titulosTk(ntk)
-     Print #1,"(ntk).maxpos ", pmTk(ntk).MaxPos
+     Print #1,"pmTk(ntk).MaxPos ", pmTk(ntk).MaxPos
      nombre=titulosTk(ntk)
      
      
@@ -2117,7 +2154,8 @@ Sub TrackaRoll (Track() As sec, ByVal ntk As Integer, Roll As inst, funcion As S
                GUARDOONOFF =1
           End If
      Else  ''25-09-2026 agregamos para que dibuje....que estaba arriba es para TAB
-         terminar=NO_TERMINAR_BARRE_PANTALLA: Parar_De_Dibujar=NO 'koko volver a poner
+         ''terminar=NO_TERMINAR_BARRE_PANTALLA: Parar_De_Dibujar=NO 'koko volver a poner
+          arrancarpantalla()
           copiarPmtkaPmtk(0,ntk)
           desde  = pmTk(ntk).desde
           hasta  = pmTk(ntk).hasta
@@ -2166,7 +2204,8 @@ Sub TrackaRoll (Track() As sec, ByVal ntk As Integer, Roll As inst, funcion As S
     If funcion<>"CAMBIADIM" Then 
       Erase Roll.trk , compas
     
-     Print #1, "// trckaroll redim Roll MaxPos ",MaxPos
+     Print #1, "//trckaroll redim Roll MaxPos ",MaxPos
+      CantTicks=MaxPos + 20*PPQN 
      '----------NO DIBUJAR ACA (terminar=NO_TERMINAR_BARRE_PANTALLA Or Parar_De_Dibujar=NO)
      '   terminar=NO_TERMINAR_CON_DATOS_CARGADOS  koko 25-04-2026 pantalla ok
      '   Parar_De_Dibujar=SI                      koko 25-04-2026
@@ -2423,8 +2462,9 @@ Sub TrackaRoll (Track() As sec, ByVal ntk As Integer, Roll As inst, funcion As S
      
      
      ''Print #1, "TrackaRoll Fin ntk, patch " ; ntk, Roll.trk(1,NA).inst
-     terminar=NO_TERMINAR_BARRE_PANTALLA
-     Parar_De_Dibujar=NO ' volvemos a dibujar en pantalla...18-04-2024
+     ''terminar=NO_TERMINAR_BARRE_PANTALLA
+     ''Parar_De_Dibujar=NO ' volvemos a dibujar en pantalla...18-04-2024
+     arrancarpantalla()
      cargacancion=NO_CARGAR_PUEDE_DIBUJAR ' " "
      
      RecalCompas(ritmo) '''26-04-2026
@@ -2765,13 +2805,15 @@ ntkp=1
      ''27-04-2026 trampa para detener el barrido y el play a la vez pero no borrar la pantall
      '' y se quede esperando te cague...jaja
      If metronomoPistas_si=3  And disparo=0 Then '27-04-2026
-          terminar=NO_TERMINAR_CON_DATOS_CARGADOS : Parar_De_Dibujar=SI
+          ''terminar=NO_TERMINAR_CON_DATOS_CARGADOS : Parar_De_Dibujar=SI
+          detenerpantalla()
           For x3 As Integer=1 To ritmo
                '' note , vel , canal , portsal ,i1, NroEvento
                '' el canal al pasar por el codigo es (canal -1) , el 10 es el 9
                noteon(77,120,9,0,1,1) '' NOTA VEL ,CANAL, PORTSAL
                If x3=1 then
-                    terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+                    ''terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+                    arrancarpantalla()
                End If
                
                duracion(Timer, (60/(tiempoPatron)) / FactortiempoPatron)
@@ -2779,7 +2821,8 @@ ntkp=1
                ' ( note, vel,canal,portsal,i1,NroEvento )
           Next x3
      End If
-     terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+     ''terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+     arrancarpantalla()
      ' <=========CHEQUEOS PREVIOS DE LAS PISTAS ========>
      For pis=1 To tope '' EFECTOS
           ''  Print #1, "\\=>veo chequeos pis, CheckBox_GetCheck( cbxnum(pis)) ", pis, CheckBox_GetCheck( cbxnum(pis))

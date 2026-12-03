@@ -172,7 +172,12 @@ ENTRADA NOTA MANUAL, OCTAVAS EN VERDE, TECLAS A PULSAR
  CTRL+CLICK MOUSE IZQUIERDO, DIBUJARA UNA LINEA VERTICAL CON EL NUMERO DE TICK
  LUEGO COMO ANTES INGRESAR NOTA,LUEGO PASOZONA1 SE MOVERA AL FINAL DE LA NOTA INGRESADA
  PARA SEGUIR ENTRANDO NOTAS SECUENCIALES, SI SE DESEA VOLVER A PASOZONA1 PULSAR BACKSPACE
- O RETROCESO Y SE PODRA INGRESAR NOTAS TIPO ACORDE.
+ O RETROCESO Y SE PODRA INGRESAR NOTAS TIPO ACORDE. (con Q se borra pasozona1 la liea vertical y quedamos 
+ en el final de la secuencia de nuevo para ingresar mas notas si se  desea)
+ ESTANDO EN EL FINAL DE LA SECUENCIA Y SE INGRESO UNA NOTA POR ERROR MAL, DAR UN PULSO COM
+RETROCESO O BACKSPACE YS E BORRARA LA ULTIMA NOTA INGRESADA (solo borra la ultima nota) ,sise desea 
+borrar mas SALIR DE ENTRADA MANUAL (VERDE) PASANDO A LECTURA Y USAR DELETE + F5  VER EN EL 
+TITULO  (BORRAR NOTAS EN LECTURA TODAS LAS QUE QUIERA)
 --------
 MENU DE ACORDES EN LECTURA
  para ingreso automatico de acordes a partir de una TONICA 
@@ -181,10 +186,10 @@ MENU DE ACORDES EN LECTURA
  APARECE UN MENU CONTEXTUAL (explicado en ayuda)
 --------------------------------------------------------------
  UNDO MELODIA RECIEN ENTRADA Y/O SIMBOLOS DE ACORDE QUE APARECEN EN PARTE SUPERIOR DE CADA OCTAVA
-
+ (no sirve luego de cargada unamelodia)
  -Undo MELODIA con ALT-U va borrando por columna de por vez  todas las octavas de la pista. Ya esta
     andando con TIcks, no borra el final de secuencia ni la 1er nota por ahora deja espacio vacio
-    comodeberia hacerlo borrando una zona.Pero undo hace nota por nota.
+    como deberia hacerlo borrando una zona.Pero undo hace nota por nota.
     En los acordes alt-U borra todas las notas pero no sus simbolos.
     =>Por cada nota dar un pulso breve ALT-U, si se mantiene apretado mucho tiempo borra
     rapidamente todas las notas entradas en la ultima edicion.
@@ -315,7 +320,8 @@ BORRAR NOTAS EN LECTURA TODAS LAS QUE QUIERA
   1) DELETE + F5
   2) DAR CLICK SOBRE LA NOTA SE ESCUCHARA LA NOTA Y BORARA
      SEGUIR CON MAS NOTAS QUE SE DESEEN BORRAR
-  3) PULSAR Q PARA TERMINAR   
+  3) PULSAR Q PARA TERMINAR  
+------------------------------------------------------------------- 
 AGREGAR NOTA SIN COPIAR 
   1) PULSAR UNA DURACION,
   2) ALT-F5 DAR CLICK IZQUIERDO DONDE SE QUIERA COLOCAR LA NOTA

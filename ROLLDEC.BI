@@ -508,36 +508,36 @@ Dim  Shared figura (1 To 182) As ZString  * 4 => _
 '/
 ' redonda,blanca,negra,corchea, semicorchea,fusa,semifusa,cuartifusa,garrapatea
 ' 4      ,2     , 1   ,1/2,   1/4          , 1/8,1/16    ,1/32      , 1/64   
-Dim  Shared figura (1 To 190) As ZString  * 4 => _
-{" O "," P "," I "," L "," F "," E "," X "," H "," W ",_  '  1  9
- " O4"," P4"," I4"," L4"," F4"," E4"," X4"," H4"," W4",_  ' 10 18
- " O*"," P*"," I*"," L*"," F*"," E*"," X*"," H*"," W*",_  ' 19 27
- " O:"," P:"," I:"," L:"," F:"," E:"," X:"," H:"," W:",_  ' 28 36
- "3O ","3P ","3I ","3L ","3F ","3E ","3X ","3H ","3W ", _ ' 37 45 
- "sO ","sP ","sI ","sL ","sF ","sE ","sX ","sH ","sW ",_  ' 46 54 
+Dim  Shared figura (1 To 225) As ZString  * 4 => _
+{"  O","  P","  I","  L","  F","  E","  X","  H","  W",_  '  1  9
+ " O4","P4 "," I4"," L4"," F4"," E4"," X4"," H4"," W4",_  ' 10 18
+ " O*","P* "," I*"," L*"," F*"," E*"," X*"," H*"," W*",_  ' 19 27
+ " O:","P: "," I:"," L:"," F:"," E:"," X:"," H:"," W:",_  ' 28 36
+ " 3O"," 3P"," 3I"," 3L"," 3F"," 3E"," 3X"," 3H"," 3W", _ ' 37 45  --- 
+ " sO"," sP"," sI"," sL"," sF"," sE"," sX"," sH"," sW",_  ' 46 54 
  "sO4","sP4","sI4","sL4","sF4","sE4","sX4","sH4","sW4",_  ' 55 63
  "sO*","sP*","sI*","sL*","sF*","sE*","sX*","sH*","sW*",_  ' 64 72 
  "sO:","sP:","sI:","sL:","sF:","sE:","sX:","sH:","sW:",_  ' 73 81
- "s3O","s3P","s3I","s3L","s3F","s3E","s3X","s3H","s3W", _ ' 82 90 
+ "s3O","s3P","s3I","s3L","s3F","s3E","s3X","s3H","s3W", _ ' 82 90  ----
  " O+"," P+"," I+"," L+"," F+"," E+"," X+"," H+"," W+",_  ' 91 99 
  "O4+","P4+","I4+","L4+","F4+","E4+","X4+","H4+","W4+",_  ' 100 108
  "O*+","P*+","I*+","L*+","F*+","E*+","X*+","H*+","W*+",_  ' 109 117 
  "O:+","P:+","I:+","L:+","F:+","E:+","X:+","H:+","W:+",_  ' 118 126
- "3O+","3P+","3I+","3L+","3F+","3E+","3X+","3H+","3W+", _ ' 127 135 
+ "3O+","3P+","3I+","3L+","3F+","3E+","3X+","3H+","3W+", _ ' 127 135  ---
  "sO+","sP+","sI+","sL+","sF+","sE+","sX+","sH+","sW+",_  ' 136 144 
  "sO4+","sP4+","sI4+","sL4+","sF4+","sE4+","sX4+","sH4+","sW4+",_  '145 153
  "sO*+","sP*+","sI*+","sL*+","sF*+","sE*+","sX*+","sH*+","sW*+", _ '154 162
  "sO:+","sP:+","sI:+","sL:+","sF:+","sE:+","sX:+","sH:+","sW:+",_  '163 171 
- "s3O+","s3P+","s3I+","s3L+","s3F+","s3E+","s3X+","s3H+","s3W+", _ '172 180
- " ","||",">","-","N"," "," "," "," "," " } '181 185 , son 185, ahora 190
-'' "4O ","4P ","4I ","4L ","4F ","4E ","4X ","4H","4W"
-'' "5O ","5P ","5I ","5L ","5F ","5E ","5X ","5H","5W"
-'' "6O ","6P ","6I ","6L ","6F ","6E ","6X ","6H","6W"
-'' "7O ","7P ","7I ","7L ","7F ","7E ","7X ","7H","7W"
+ "s3O+","s3P+","s3I+","s3L+","s3F+","s3E+","s3X+","s3H+","s3W+", _ '172 180 ---
+ "   ","  ||",">  ","-","  N"," "," "," "," ", _  '181 189
+ " 4O"," 4P"," 4I"," 4L"," 4F"," 4E"," 4X"," 4H"," 4W", _ '190  198 
+ " 5O"," 5P"," 5I"," 5L"," 5F"," 5E"," 5X"," 5H"," 5W", _ '199  207
+ " 6O"," 6P"," 6I"," 6L"," 6F"," 6E"," 6X"," 6H"," 6W", _ '208  216
+ " 7O"," 7P"," 7I"," 7L"," 7F"," 7E"," 7X"," 7H"," 7W" }  '217  225
 '' SEGUIR
 
 ''el 0 de 190 lo eliminamos era para indicar borrado en dos etapas.
-'186 quintillo con 5, perotengo un quintillo para cada duracion
+'186 quintillo con 5, pero tengo un quintillo para cada duracion
 ' 5O, 5P, 5I, 5L, 5F,5E,5X , 7 EN TOTAL PERO LOS QUINTILLOS DE O,P E I
 ' NO CREO QUE SE USEN...LOS COMUNES SON DE CORCHEA NO SE SI SEMICORCHEA     
 ' la 185 la pondremos como 1er etapa de pasar  de ejecucion a Roll
@@ -668,7 +668,7 @@ Dim Shared As String nombreArchivo, TCompas,menuOldStr, ticksdefault,nombrePatro
 Dim Shared As Integer nroCompasesPatron, nroTicksPatron, CPSS,CPCS,GUARDOCPSS,GUARDOCPCS
 nroCompasesPatron=-1
 nroTicksPatron=0
-nombreArchivo="" : ticksdefault="96"
+nombreArchivo="" : ticksdefault=Str(PPQN)
 
 TCompas ="4/4"
 'Dim Shared As Integer MaxPosTrack(0 To 32) ' cada track tendra su max pos
@@ -958,8 +958,8 @@ End Type
 Declare Sub Tracks (ByRef nroTrack As integer, ByRef nroCanal As UByte, Roll As inst)
 'Dim Shared As Long PARAR_PLAY_MANUAL = NO,PARAR_PLAY_EJEC = NO,CONTROL3 = NO
 Dim Shared As Long CONTROL3 = NO
-common Shared As Integer NB , NA, CantTicks, tempo, CantMin,CantCompas
-CantMin=10
+common Shared As Integer NB , NA, CantTicks, tempo, CantMin ''',CantCompas
+CantMin=2  ' pasamos a 2 minutos
 CantTicks=CantMin * PPQN * tiempoPatron ''si t=208 ->299520  ' 96*15*208 ,,172800 PARA TIEMPOPATRON 120
 ' a t=208 cantticks=86400*208/60=299520
 Dim Shared As inst Roll ' para visualizar y tocar

@@ -556,6 +556,7 @@ If instancia < ARG3_TITU And ubirtk=0 And ubiroll=0 And menuabierto=0 Then ' rol
      MenuItem(1092,MenName6,"3.0 Abre y Reproduce Puerto MIDI-IN Ejecucion teclado por MIDI-OUT, SIN GRABAR. {vol EJEJ}")
      MenuItem(1093,MenName6,"4.0 Cierra Puerto MIDI-IN Ejecucion.")
      MenuItem(1094,MenName6,"5.0 Abre Reproductor de Medios. *.mid, *.wav,*.mp3, m4a")
+
      '===================== OPCIONES MENU 7 ===========================
      MenuItem(1100,MenName7,"1.0 Usar MARCO de Ventana Para el Gráfico",MF_UNCHECKED)
      MenuItem(1101,MenName7,"2.0 Usar MARCO de Ventana en instancias Gráficas",MF_UNCHECKED)
@@ -584,7 +585,8 @@ If instancia < ARG3_TITU And ubirtk=0 And ubiroll=0 And menuabierto=0 Then ' rol
      MenuItem(1119,MenName7,"15.0 HABILITAR PORT SALIDA MICROSOFT NO RECOMENDABLE, PERO SI NO HAY OTRA COSA ",MF_UNCHECKED)
      menuitem(1110,MenName7,"16.0 HABILITAR METRONOMO SIN AUDIO SOLO VISIBLE",MF_UNCHECKED) 
      menuitem(1120,MenName7,"17.0 HABILITAR ACENTOS MANUALES (SI NO SE SELECIONA SE INTENTRA UN ACENTO DE TIEMPOS BASICO )",MF_UNCHECKED)  
-
+     menuitem(1130,MenName7,"18.0 TICKS POR NEGRA, POR OMISION 96, PARA INCLUIR QUINTILLO SE SUELE USAR 480  )",MF_UNCHECKED)
+     menuitem(1131,MenName7,"19.0 CANTIDAD DE SALTOS DE BARRIDO DE PANTALLA GRAFICA, POR OMISION DIBUJA 1 SALTA 70")    
      ''chequedo abrira con GRAFICO y lo tocara.
      
      

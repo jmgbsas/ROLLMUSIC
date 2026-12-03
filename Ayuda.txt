@@ -1,11 +1,13 @@
     Ayuda Prelimiar Básica RollMusic  
- 0.447 fix ejecucion por teclado MIDI-IN, se abria un port default hacia consumir mucha cpu al Syntetizador, 
-        Prio.exe se actualizo, programita que al pulsarlo llama y Ejecuta a RollMusic con prioridad por 
-        encima de lo Normal. Con una o varias pistas de *.ejec cargadas o ninguna, para tocar un teclado midi
-        usamos el item 3.0 del Menu Reproducir; el patch si no hay ninguna pista cargada, se podra elegir desde 
-        el boton inferior PATCH, sino tocara el patch por omision un piano..Con pistas cargadas se debe chequear
-        la columna G de grabar para poder seleccionar una pista para tocar con su mismo Patch o timbre.
-
+   0.448 cambiar de PPQN en forma transparente, los vectores Track y Roll, el play andar a la 
+   misma velocidad o Tempo. 
+   SALTOS DE PANTALLA alaumentar los PPQN los ticks por negra este programa consume mas meoria y
+   CPU por el grafico mas pesado, para evitarlo se ajusta tambien los saltos de dibujo de pantalla.
+   Ahora  se dibuja una vez y se saltan 70 ciclos para dibujar de nuevo, se lo ajusta en
+   RollMusic.ini y tambien por menu Opciones item 19.0. Con esta versio vamkos probando como funciona
+   ElPPQN variabla para despues introducir las figuras tillo cuatrillo, quintillo , sestillo,septillo y talves dosillo.
+   (queda pendientes varias cosas como grabar a midi los pitch bend, grabar una cancion a midi, cargar 
+    un midi de solo un track o varios tracks, etc)
 -------------------------------------------------------------------------------------------------
      (TODO ESTA BAJO REVISON PARA LA NUEVA VERSION DE ROLLMUSIC CON TICKS, SE ADAPTAN DE A POCO
        Y FUNCIONAN BIEN PARA TICKS . faltan cambios, mejoras Y FIXES )
@@ -16,12 +18,13 @@
      OBSERVACION GENERAL: En RollMusic no hay Octavas negativas como suelen usar algunos
      Las octavas van de 1 en adelante, de este modo C4 Central que aparecen en muchos lados
      en RollMusic es la octava 5, marcada en el grafico con C5<] . Un pentagrama de 5 lineas 
-     tienen la linea inferior a un E4 emRollMusic  y la superior un F5. para destacarlas se agregaron parentesis
+     tienen la linea inferior a un E4 en RollMusic  y la superior un F5. para destacarlas se agregaron parentesis
      F_5((    -----------linea superior de un pentagrama  indicada con ((
                  ----------------
                  ----------------
                  ----------------
      E_4))    -----------linea inferior de un pentagrama   indicada con ))
+     (Caompilacion, para eso uso GAS 64 la opcion 2 del menu del fpb deel directorio RollMusic)
 
      INSTALACION:
        Crear un directorio de cualquier nombre y colocar en él 
@@ -29,9 +32,12 @@
        (Observacion para win7: al usar Chrome este toma mucho recurso de Explorer, RollMusic se pone lento.
        Recomendacion cerrar Chrome con RollMusic funcionando, luego abir Chrome de nuevo
        si es necesario. Chrome se cuelga de Explorer en windows 7 como tambien RollMusic.
-       RollMusic tiene alta prioridad en el Grafico pero no en el resto. Otra solucion podria ser darle
-       alta prioridad, se hizo un ejecutable para eso. Un mejor browser de poco consumo es Vivaldi.)
-       En windows 10 y 11 no tuve problemas. 
+        Otra solucion podria ser darle  alta prioridad, se hizo un ejecutable para eso PRIO.exe.
+        Un mejor browser de poco consumo es Vivaldi.  En windows 10 y 11 no tuve problemas con PPQN 96.
+        enesta version se optiisa el dibujo a pantalla en relacion 1 a 70 o sea se dibuja 70 veces menos el 
+        grafico y por ende menos CPU, nose puede reducir mucho porque la pantalla se hace lenta en responder
+        (o seahace lento el teclado o la pantalla con 70 mas o menso juega en equilbri en PC media viejas
+         en nuevas se podra ajustar ) 
 
        SALIR DEL PROGRAMA O DEL GRAFICO: terminaciones posibles, 
        de la ventana grafica se sale con la X derecha arriba del grafico, detiene el play si esta andando
@@ -186,9 +192,33 @@
       sO*+ sP*+ sI*+ sL*+ sF*+ sE*+ sX*+ sH*+ sW*+ => s . +
       sO:+ sP:+ sI:+ sL:+ sF:+ sE:+ sX:+ sH:+ sW:+ => s bloqueo de mayuscula CAPSLOCK +
       s3O+ s3P+ s3I+ s3L+ s3F+ s3E+ s3X+ s3H+ s3W+ => s T +
-                                           ||   => final con  
-    Cuando entramos notas en Edicion manual ( lineas verdes), si nos equivocamos en la ultima podemos borrarla con
-   un pulso de BackSpace o Retroceso. Solo una por ahora.
+           ||    >    -   N       
+      Nota || es fin de secuencia el progarma lo escribe automaticamente al final del ingreso de notas
+      manuales por teclado de PC, si se desea o necesita colocarlo manualmente en archvio de
+      Teclas_rapidas.txt, se dice como se hace(Ctrl-END, INSERTAR UN FINAL DE SECUENCIA ||),
+      la N es nota de ejecucion pasada de un *.ejec real por teclado midi a un RollMusic. Serian notas no cuantificadas por ende no se conoce su duracion exacta el progrma respeta ubicacion y duracion las nombra con N. (creo podria ser necesario agregar notas manuales sin duracion fija agregar
+       un N------> con dos clicks para insertar en un archivo que provenda de una ejecucion por ejemlo.
+       ...En un futuro se podra cuantificarlas....)
+------------------------------------------------------------------------------
+       4O  4P   4I   4L   4F   4E   4X   4H   4W    cuatrillo
+       5O  5P   5I   5L   5F   5E   5X   5H   5W    quintillo
+       6O  6P   6I   6L   6F   6E   6X   6H   6W    sestillo 
+       7O  7P   7I   7L   7F   7E   7X   7H   7W    septillo
+      faltaran los grupos de ligados y los de silencio corespondientes y ligados
+     [ Nota: se agragaron cuatrillos, quintillos, sestillos y septillos por ahora en desarrollo,
+         no funcionales; es consecuencia de esto que se incorpora en esta version  la modificacion 
+         del PPQN, ya que estas figuras necesitan mas presicion. Esta dependera de algun algoritmo y 
+         del PPQN por ejemplo si PPQN=120 el quintillo seria la 5ta parte 120/5=24 ticks para 
+         PPQN=96 seria 96/5=19,2 no es exacto, para solucionarlo podra usarse 4 de 19 y una de 20, 
+         por ejemplo, sera necesario varios algoritmos o simplemente elegir solo una de esas 4 figuras
+         y un PPQN que de un numero exacto para esa figura y las demas usadas o un algorimto que lo
+         resuelva.]
+
+    Cuando entramos notas en Edicion manual ( lineas verdes), si nos equivocamos en la ultima podemos 
+    borrarla con un pulso de BackSpace o Retroceso. Solo sae borra una sola nota por ahora durante la
+    entrada manual, para mas se debe pasar a la edicion de moficicacion CTRL-M o CTRL-N, o
+    en LECTURA con delete+F5, Ver TECLAS_RAPIDAS.txt "BORRAR NOTAS EN LECTURA TODAS LAS QUE QUIERA".
+
     II) Opciones Configuracion EN EL MENU GRAFICO DE  ROLLMUSIC:
         [ LA CONFIGURACION DE PUERTOS SE GUARDA EN EL ARCHIVO AL CARGARLO SE LEVANTA ESTA INFO Y SE
           ABREN LOS PUERTOS AUTOMATICAMENTE AL DAR PLAY, EN EL PRIMER PLAY SE CARGA EL DRIVER AL SO
@@ -295,6 +325,14 @@
          proximo arranque, pero ya se puede usar al seleccionar PORTSAL aparecera la opcion
          de marcar Microsoft sin la leyenda "crash...."
 
+        g) Cambiar de PPQN en forma transparente, los vectores Track y Roll, el play andar a la
+            misma velocidad o Tempo. (PPQN nro de Ticks por negra o sea por pulso )
+           SALTOS DE PANTALLA al aumentar los PPQN los ticks por negra, este programa en esta version 
+           consume mas meoria y CPU por el grafico mas pesado, para evitarlo se ajusta tambien los 
+           saltos de dibujo de pantalla. 
+           Actualmente por omision se dibuja una vez y se saltan 70 ciclos para dibujar de enuevo, 
+           se lo ajusta en  RollMusic.ini y tambien por menu Opciones item 19.0.
+
     III) USO: (ventana Roll Grafica)
     
     0) Consideraciones generales:
@@ -318,6 +356,21 @@
        672,         336,     168,      84,           42,                 21,   10,              5,               3  Nota + 3/4 ed Nota (doble puntillo)
        256,         128,       64 ,     32,           16,                   8 ,    4 ,              2 ,              1  Nota que pertenece a un tresillo
 
+      Otra Tabla conveniente seria Negra=192  esta seria la primer linea
+       768,         384,      192,     96 ,          48,                24,     12,             6,              3    Nota Simple
+    Conviene construir una tabla desde el valos mas chico duplicando el valora hacia la izquierda
+       o la siguiente
+       512,        256,       128,     64,           32,                16,       8,             4,               2    Nota Simple
+      Hay que ver si al construir latabla apareces valore con decimales esto seria problematico
+     al escribir un archivo midi con Ticks los nuemeros deben ser enteros no con decimales.
+     Sino habria que usar tiempo y no ticks,,,(podria ser una version muy lejana a futuro)
+     Con solo cambiar el PPQN en el menu o el Archivo Rollmusic.ini el program aconstruye la tabla
+     la graba en ppqn.dat la cualcarga en la siguinte sesion para evitar calcularla denuevo ( podriamos tener 
+    varios archivos con  varios PPQN y renombrar sus nombres con tal que el usado se llam ppqn.dat
+    y su valor este en Rollmusic.ini, si seusa solo este ini, el program lo lee y si es  distinto de 96
+    lo calcula y guarda esa tabla en ppqn.dat ( esto es muy basico usando Ticks, hay mucho mas por ahi
+    SMTPE y MSMTPE para usar tiempo de clock etc convertir a MIDI y viceversa,,,)
+ 
        Asi vemos por ejemplo La negra son 96 ticks, la negra con puntillo 144 ticks, el tresillo de negra 64
        La redonda son 4 negras 384, etc
          - Otra forma es ALT+ Flecha DErecha o Izq, SE MOVERA 1/100 de la cantidad de ticks que entre en la pantalla

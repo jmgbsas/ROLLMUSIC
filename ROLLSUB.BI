@@ -178,23 +178,21 @@ EndIf
 '********************************
 Select Case rit
    Case 2
-     ticks=192
-   Case 3
-     ticks=288 
+     ticks=PPQN*2
+   Case 3, 6
+     ticks=3*PPQN ' 288 
    Case 4  ' 4*96
-     ticks=384
+     ticks=4*PPQN
    Case 52,53  ' 5*48 '' rit 53 y 52
-     ticks=  240
+     ticks=  5*PPQN/2 ''240
 Print #1,"5  INCREMENTO TICKS "; ticks
-   Case 6  ''6*48
-     ticks=  288
    Case 7 '' 7/7 como el 5/8 irregular complejo 123 12 12 / 12 12 123/ 12 123 12/ 
 ''           fuertes                                     F     f  f      f    f   f       f   f     f  	 
-     ticks=  336
+     ticks=  3.5 * PPQN ''336
    Case 9
-     ticks=  432
+     ticks=  4.5 * PPQN ''432
    Case 12
-     ticks=  576
+     ticks=  6 * PPQN '''576
 End Select 
 Dim As Integer hayon=0 
 kj=0
@@ -208,26 +206,26 @@ For j=1 To MAXI-2  ' j recorre los ticks 1 a 1
   ksemicorchea=ksemicorchea+1
   kfusa= kfusa+1
 
-  If kfusa=12 Then 
-     compas(j).pulso=12
+  If kfusa=PPQN/8 Then 
+     compas(j).pulso=PPQN/8
      kfusa=0
   EndIf 
 
 
-  If ksemicorchea=24 Then 
-     compas(j).pulso=24
+  If ksemicorchea=PPQN/4 Then 
+     compas(j).pulso=PPQN/4
      ksemicorchea=0 
   EndIf 
 
-  If kcorchea=48 Then 
-     compas(j).pulso=48
+  If kcorchea=PPQN/2 Then 
+     compas(j).pulso=PPQN/2
      kcorchea=0
   EndIf 
 
   
-  If kpulso=96 Then 
+  If kpulso=PPQN Then 
      kpulso=0
-     compas(j).pulso=96
+     compas(j).pulso=PPQN
   EndIf 
 
 
@@ -245,22 +243,23 @@ For j=1 To MAXI-2  ' j recorre los ticks 1 a 1
 ' 1) SI HAY UN ON
 ' 2) POSICION KJ
 ' 3) DURACION 
+Dim As Integer FUSA=PPQN/8, SEMICORCHEA=PPQN/4
 If  hayon=1   Or pmTk(0).ejec = 1 Then 
  '''Print #1,"ENTRA A SELECT HAY ON "
   Select Case kj  '' barre  ticks del compas en forma repetitica 1-96 , 1-96....o 1-48, 1-48  
-    Case   1 To  12             'HASTA FUSA O NRGRA O CORCHEA O SEMICORCHEA
+    Case   1 To  FUSA             'HASTA FUSA O NRGRA O CORCHEA O SEMICORCHEA
      compas(j).vel = -1      ' FUERTE para todos los ticks 
      compas(j).Posi=0
-    Case  13  To 24          ' FUSA
+    Case  FUSA+1  To SEMICORCHEA
      compas(j).vel = -3     ' debil  
      compas(j).Posi=0
-    Case 25  To 36
+    Case SEMICORCHEA+1  To SEMICORCHEA+FUSA
      If ticks=192 Then
-       If duraciony=12  Then ''FUSA 
+       If duraciony=FUSA  Then ''FUSA 
           compas(j).vel = -1     ' fuerte  
           compas(j).Posi=0
        EndIf
-       If duraciony=24  Then ''SEMI CORCHEA 25 A 48
+       If duraciony=SEMICORCHEA  Then ''SEMI CORCHEA 25 A 48
           compas(j).vel = -2     ' DEBIL  
           compas(j).Posi=0
        EndIf
@@ -272,29 +271,29 @@ If  hayon=1   Or pmTk(0).ejec = 1 Then
           compas(j).vel = -1     ' fuerte  
           compas(j).Posi=0
     Case 61 To 72 
-       If duraciony=12 Then       
+       If duraciony=FUSA Then       
           compas(j).vel = -2     ' debil  
           compas(j).Posi=0
        EndIf    
-       If duraciony=24 Then       
+       If duraciony=SEMICORCHEA Then       
           compas(j).vel = -1      '' fuerte    
           compas(j).Posi=0
        EndIf    
     Case 73 To 84 
-       If duraciony=12 Then       
+       If duraciony=FUSA Then       
           compas(j).vel = -1     ' fuerte  
           compas(j).Posi=0
        EndIf    
-       If duraciony=24 Then       
+       If duraciony=SEMICORCHEA Then       
           compas(j).vel = -2      '' debil    
           compas(j).Posi=0
        EndIf    
-    Case 85  To 96 
-       If duraciony=12 Then       
+    Case 85  To PPQN 
+       If duraciony=FUSA Then       
           compas(j).vel = -2     ' debil  
           compas(j).Posi=0
        EndIf    
-       If duraciony=24 Then       
+       If duraciony=SEMICORCHEA Then       
           compas(j).vel= -2      '' debil    
           compas(j).Posi=0
        EndIf    
@@ -967,11 +966,12 @@ cairo_set_source_rgba(c, 1, 1, 1, 1)
  ''         ScreenUnLock()
 Dim As Integer indiceXroll, indiceYroll, difxyRoll,y1_menos_ejeMin,  curold, notacurx, intervaloy
 Dim As UByte volnuevo
-terminar=NO_TERMINAR_CON_DATOS_CARGADOS 
-Parar_De_Dibujar=SI
-                BordeSupRoll = Int((ALTO ) /18) 
-                inc_Penta = Int((ALTO - BordeSupRoll) /(40))
-                BordeSupRoll = BordeSupRoll -  66* inc_Penta ' de inicio muestro octava 4 la central C3
+''terminar=NO_TERMINAR_CON_DATOS_CARGADOS 
+''Parar_De_Dibujar=SI
+  detenerpantalla()
+  BordeSupRoll = Int((ALTO ) /18) 
+  inc_Penta = Int((ALTO - BordeSupRoll) /(40))
+  BordeSupRoll = BordeSupRoll -  66* inc_Penta ' de inicio muestro octava 4 la central C3
 
 Select Case desde
     Case 1
@@ -1013,8 +1013,9 @@ Do
 
  If MultiKey(SC_ENTER) Then
     Print #1," VolumenGrafico salimos  "
-    terminar=NO_TERMINAR_BARRE_PANTALLA 
-    Parar_De_Dibujar=NO
+    ''terminar=NO_TERMINAR_BARRE_PANTALLA 
+    ''Parar_De_Dibujar=NO
+    arrancarpantalla()
     trazovolumen=0 
     Exit Do
  EndIf
@@ -3037,7 +3038,9 @@ Sub CargaArchivo(Roll As inst, ByRef ubiroll As Integer)
 ' los datos se carga ntambien a pmTk(0) el cual es comun a Roll y Track(0)
 ' debemos tener las versiones viejas de roll y las nuevas por el cambio de datsec
 ' a rolldat. Si es version vieja el 1er ubyte sera distinto de 222 , si es 222 es la
-' nuev version.
+' nuev version.EN ESTA VERSION SI AUMENTO EL PPQN EL TICKUSUARIO SE ACHICA POR ENDE
+' EL PLAY SE EJECUTARA MAS RAPIDO PARA EVITARLO DEBERIA SABER CON QUE PPQN SE GRABO
+
  If instancia=ARG0_EN_LINEA Then ' si hay un roll cargado lo borramos de la lista
      DisableGadget(PISTASROLL,0) 
      DELETEListBoxItem(PISTASROLL, 0) 
@@ -3157,7 +3160,7 @@ Sleep 100
      ' maspos es esa posn +1 =MaxPos
      CantMin=dat.CantMin ' una cancion de 10 mimutos si se desea mas el usuaroi lo elegira 
      If CantMin=0 Then 
-        CantMin=10
+        CantMin=2
      EndIf
      
      If posn < 0 Then posn=0 EndIf
@@ -3287,9 +3290,26 @@ Print #1,"pmTk(0).MaxPos = MaxPos ";  MaxPos
      ' los 2 vectores deben tener el mismo tamaï¿½o ergo si CantTicks
      ' lo agrando trabajo tambien ? mmm no trabajo debe tener el tamaï¿½o del disco!
      ' cargamos trabajo datos
-     CantTicks = CantMin*PPQN*tiempoPatron   
-     If CantTicks - MaxPos < 2000 Then
-        CantTicks = CantTicks + 2000 ' jmg 24-09-2021
+Dim tip As aUshort
+Dim As Integer PPQN_ARCHIVO
+'con estos dos campos puedo reconstruir tiempoPatron
+ tip.tp1 = dat.PPQN1
+ tip.tp2 = dat.PPQN2
+ PPQN_ARCHIVO = tip.st
+   Print #1,"PPQN ARCHIVO " ; PPQN_ARCHIVO
+If PPQN_ARCHIVO=0 Then 
+   PPQN_ARCHIVO=96 ''' TOMAMOS EL DEFAULT ANTIGUO
+   Print #1,"ARCHIVO SIN PPQN SE AJUSTA A 96"
+   PPQN=96  
+   LlenarDurXTick()
+   GuardarTablaPPQN(PPQN)
+Else
+  PPQN=PPQN_ARCHIVO
+
+EndIf
+     CantTicks = CantMin*PPQN_ARCHIVO*tiempoPatron   
+     If CantTicks - MaxPos < PPQN_ARCHIVO *16 Then
+        CantTicks = CantTicks + PPQN_ARCHIVO *120 ' jmg 24-09-2021
      EndIf  
      pmTk(0).Ticks=CantTicks
      ntk=0
@@ -3460,21 +3480,12 @@ Else
     pmTk(0).patch=patchsal
   EndIf
 EndIf
+'''verificamos si es archivo viejo con ubicacion vieja de tiempopatron
 
-'If Roll.trk(1,NA).onoff =1 Then
-'   pmTk(ntk).ejec=1
-'   pmTk(0).ejec=1
-'   dat.ejec=1
-'   Roll.trk(1,NA).onoff=0
-'EndIf
-
-Dim tip As aUshort
 Dim As Integer tiempoPatronNA
-'con estos dos campos puedo reconstruir tiempoPatron
  tip.tp1 = Roll.trk(1,NA).pan
  tip.tp2 = Roll.trk(1,NA).pb
  tiempoPatronNA = tip.st
-
 
 If  tiempoPatronNA > 0  Then
   dat.tiempoPatron1=Roll.trk(1,NA).pan 
@@ -3535,6 +3546,10 @@ curpos =>1
   ROLLCARGADO=TRUE
 NADACARGADO=FALSE
 nVerCifradoAcordes=3 'POR OMISION MUESTRA ACORDES AL DAR CLICK EN UNA OCTAVA
+
+If instancia = ARG0_EN_LINEA   Then
+  mensajeEstado="CantTicks=CantMin*PPQN*tiempoPatron " & Str(CantTicks) & ". Negra=" & Str(PPQN) & " ticks  tiempoPatron= " & Str(tiempoPatron) & " Cant minutos = " & Str(CantMin)+ " A MAYOR PPQN MAS PRESICION MAS CONSUMO DE MEORIA EN ROLLMUSIC"
+End If
 
 Exit Sub
 
@@ -3989,7 +4004,7 @@ If parametros=1 Then
    t = "      EDIT" + " " + " Curpos:" +Str(curpos) + _
    " RollDur :"+ Str(RollDur) + " Rollnota:" + Str(RollNota) + _ 
    " modifmouse:" + Str(modifmouse) + " usamousey:" + Str(usamousey) + " usamousex:"+ Str(usamousex) + _ 
-   " Mx:" + Str(mousex) + " My:" + Str(mousey) + " anchofig:" + Str(anchofig)
+   " Mx:" + Str(mousex) + " My:" + Str(mousey) + " anchofig:" + Str(anchofig) + " PPQN:" + Str(PPQN)
 
 EndIf
 If parametros=2 Then
@@ -5208,7 +5223,8 @@ Dim ejex As Integer
 
 If redi=1 Then 
 ' REDIMENSION EN MEMORIA CON DATOS
-terminar=NO_TERMINAR_CON_DATOS_CARGADOS: Parar_De_Dibujar=SI
+''terminar=NO_TERMINAR_CON_DATOS_CARGADOS: Parar_De_Dibujar=SI
+   detenerpantalla()
 ''ejex= UBound (Roll.trk,1)
 ''CantTicks=ejex
 '''ReDim  (Roll.trk ) ( 1 To ejex, NB To NA)
@@ -5221,7 +5237,8 @@ TrackaRoll(Track(),  0 , Roll, "CAMBIADIM" ) ' fix 26-09-2026
 Sleep 20
 
 RecalCompas (ritmo)  
-terminar=NO_TERMINAR_BARRE_PANTALLA: Parar_De_Dibujar=NO  
+''terminar=NO_TERMINAR_BARRE_PANTALLA: Parar_De_Dibujar=NO
+arrancarpantalla()  
 '''     ReDim  Preserve (Roll.trk ) ( 1 To ejex, NB To NA)
 ''     ReDim  Preserve (Track(ntk).trk ) (1 To CantTicks, 1 To lim3)
 ''     ReDim  Preserve compas(1 To CantTicks)
@@ -5246,8 +5263,8 @@ Print #1,"FIN CAMBIARDIM "
 ' los datos semueven pero queda nmal hay que buscar un algoritmo para que
 ' quede todo como antes siel eje y se amplia los datos deben estr e4nel mismo numero
 'de eje y de antes o sea si etoy en 4 a 8 los numeros de eje y serian
-terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
-
+'''terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+arrancarpantalla()
      ''ReDim (Roll.trk ) ( NB To NA,1 To CantTicks) ' temporario     
 'no se puede reemplaar en el main del programa por cuestion de scope
 ' o sea la definicion debe hcerse en el scope del main para que funcione
@@ -5321,7 +5338,25 @@ Sub EntrarTeclado ()
 Dim As String default, default2
  Dim  As Integer ni
  
-Select Case  menuOldStr 
+Select Case  menuOldStr
+ Case "[SALTOS_BARRIDO]"
+default=Str(SALTOS_BARRIDO)
+default = InputBoxJmg("NRO DE CICLOS O SALTOS QUE NO SE DIBUJARA LA PANTALLA" ,"+DISMINUYE RECURSOS PERO PUEDE  DAR DEMORAS EN RESPUESTA DEL GRAFICO ",default, ES_MULTILINE + ES_AUTOVSCROLL,0  )
+SALTOS_BARRIDO = CInt(default) '08-01-2022 de doble a int
+Print #1,"SALTOS_BARRIDO EN TECLADO ";SALTOS_BARRIDO
+
+ 
+ Case "[PPQN]"
+
+default=Str(PPQN)
+default = InputBoxJmg("TICKS POR NEGRA, TEMPO IGUAL" ,"+AUMENTARIA PRESICION EN FIGURAS PEQUEÑAS ",default, ES_MULTILINE + ES_AUTOVSCROLL,0  )
+PPQN = CInt(default) '08-01-2022 de doble a int
+Print #1,"PPQN EN ENTRA TECLADO ";PPQN
+CantTicks=CantMin * PPQN *tiempoPatron ''230000 ' 10* 96*240, =345600 '15*96*240
+'CANTTICKS A TEMPO patron dado, 150 promedio,=14400'  10*96*150,,=172800 15*96*120
+''SI UN ROLL O TRK O LO QUE SEA ESTA CARGADOD DEBERIAMOS HACER REDIM PRESERVE!!!
+
+
  Case "[MINUTOS]"
 default=Str(CantMin)
 default = InputBoxJmg("Minutos deseados " ,"Entre Minutos de la pista  ",default, ES_MULTILINE + ES_AUTOVSCROLL,0  )
@@ -6092,7 +6127,7 @@ On Local Error GoTo sale
 ' O SI EL USUARIO VACIA EL UNDO BOTON O MENU QUE HARA FALTA
 ' el que se esta editando o se carga un nuevo archivo
 ' para roll ntk es siemrpe cero
-ntk=0
+ntk=0 
 Dim  As String nombrex, nombreorig
 Print #1,"GRABAR ARCHIVO: nombre y BACKUP al comienzo "; nombre, funcion
 Dim  As Integer npl, length
@@ -6296,12 +6331,16 @@ Print #1,"///----GrabaRoll pan Globalpan,pmtk, ntk ",Globalpan,pmTk(ntk).pan,ntk
 ' vol  
 Dim mit As aUshort
 mit.st = tiempoPatron
-'con estos dos campos puedo reconstruir tiempoPatron y poner los aca? no
-'Roll.trk(1,NA).pan = mit.pan
-'Roll.trk(1,NA).pb  = mit.pb
-' tratare de sacar todo lo que haya en 1,NA podria usarse algun dia como notas
   dat.tiempoPatron1 = mit.tp1
   dat.tiempoPatron2  = mit.tp2
+
+
+mit.st = PPQN
+'con estos dos campos puedo reconstruir PPQN 
+  dat.PPQN1 = mit.tp1
+  dat.PPQN2 = mit.tp2
+
+
 '''===> libres el resto
 ' inst 
 ' onoff 
@@ -6487,7 +6526,7 @@ Sub GrabarTrack (ntk As Integer)  'Error seguro aca nota=181 posicion1
 ' SE SUPONE QUE TODOS LOS VALORES O PARAMETRO SD TRACK EN ESTE MOMENTO 
 ' ESTAN EN LAS VARIABLES SIMPLES ADEMAS DEL VECTOR POR EOS NO HACE FALTA
 ' SACARLAS DESDE EL VACTOR ADEMAS EL TRACK PUDO HABER TENIDO MODIFICACIONES
-' EL VECTOR ESTARA CON PARAM VIEJOS
+' EL VECTOR ESTARA CON PARAM VIEJOS 
  Dim gt As Integer
  Print #1,"---------------------------------------------------------------------------------"
  Dim ntknom As String 
@@ -6653,7 +6692,7 @@ grabaLim.sonido = CUByte(CantMin)
    ''''  grabaLim.nnn = CUByte(tiempoPatron)
     
      graba3.dur = pmTk(ntk).portout
-     graba3.nnn = pmTk(ntk).canalsalida ' as poli son tracks ojo 
+     graba3.canal = pmTk(ntk).canalsalida ' as poli son tracks ojo 
    If NombreCancion > "" And ntk > 0 Then
      If CheckBox_GetCheck( cbxnum(ntk))= 1 Then ' sonido on/off 16-03-2022
          graba3.sonido=1
@@ -6661,11 +6700,11 @@ grabaLim.sonido = CUByte(CantMin)
          graba3.sonido=0
      EndIf
    EndIf
-     graba3.nnn=pmTk(ntk).canalsalida ' es un track as poli
-     graba3.dur=pmTk(ntk).portout 
+   '  graba3.nnn=pmTk(ntk).canalsalida ' es un track as poli
+   '  graba3.dur=pmTk(ntk).portout 
      graba3.eco =pmTk(ntk).eco
      graba3.pan =pmTk(ntk).pan
-     graba3.canal =pmTk(ntk).coro
+     graba3.nnn =pmTk(ntk).coro
      graba3.ejec=pmTk(ntk).ejec
      graba3.patch=pmTk(ntk).patch
      graba3.nanchofig=CUByte(nanchofig*10)
@@ -6687,6 +6726,16 @@ Dim mit As aUshort
 mit.ST = CUShort(tiempoPatron)
 graba4.pan= mit.tp1
 graba4.pb = mit.tp2
+
+mit.ST = CUShort(PPQN)
+graba4.nnn= mit.tp1 
+graba4.tick = mit.tp2
+If PPQN <> PPQN_ARCHIVO Then '' PPQN DE ROLLMUSIC.INI
+   Print #1,"SE GRABA PPQN USADO EN SESION ";PPQN
+EndIf
+
+
+
 Print #1,"GRABAR TRACK mit.ST tiempo patron ", mit.ST
 Print #1,"PASO GRABA4 tiempo patron elimino fileflush vermos"
   ''   FileFlush (gt)
@@ -7995,6 +8044,8 @@ Dim  As Integer i3
          Print #ffile,retrasoMetronomoRoll,"retrasoMetronomoRoll"
          Print #ffile,BatchGraficoOCtrl,"BatchGraficoOCtrl"
          Print #ffile,PORT_MICROSOFT,"PORT_MICROSOFT"
+         Print #ffile,PPQN,"PPQN"
+         Print #ffile,SALTOS_BARRIDO, "SALTOS_BARRIDO" 
 
         FileFlush (ffile)         
          Close ffile

@@ -64,8 +64,8 @@ Static Shared As Integer jply=0, indEscala=1
 ' pero porlalineamas chica 37 a 45 seria mi Tick mas chico [TickChco]
 ' el tempo masrapido clasico es 208 pero usare 240 es lo maximo real sin componentes
 ' electronicos y un cantante...
-Static Shared As Double TickPlay  =0.010416 '  seg para 60  relDur(45) tresillo de semigarrapatea ,. para I=240 sera /4=0,002604
-Static Shared As Double TickChico=0.010416 '  seg para 60 relDur(45) tresillo  de semigarrapatea,.  para I=240 sera /4=0,002604
+Static Shared As Double TickPlay ''' =0.010416 '  seg para 60  relDur(45) tresillo de semigarrapatea ,. para I=240 sera /4=0,002604
+Static Shared As Double TickChico'''=0.010416 '  seg para 60 relDur(45) tresillo  de semigarrapatea,.  para I=240 sera /4=0,002604
 '' o sea el tresillo mas chjico sera de 20 mseg a 60bpm, y a 240bpm seran 5,20 milisegundos
 TickPlay=(60/(tiempoPatron*PPQN))/FactortiempoPatron ''0,01041666666666666666666666666667
 TickChico=TickPlay
@@ -196,30 +196,40 @@ Dim Shared As Double durcla (1 To 45, 1 To 2) => { _
 ' necesitaria muchas mas espacios en el eje X de Roll.. lo dejo como esta 96..
 ''' CAMBIAR DE 96 A 120 ? VAN A CRECER MUCHO LOS TAMAÑOS DE LOS ARCHIVOS SI CAMBIO A 120 O 480
 '' DEBERIA USAR OTRO METODO DE ALMACENAMIENTO EN VECTOR Y EN DICO MUCHO LIO
-Dim Shared As integer DurXTick (0 To 185) => {0, _  ' 0 cambiado a 1 9-05-2025
+Dim Shared As integer DurXTick (0 To 225) => {0, _  ' 0 cambiado a 1 9-05-2025
 384, 192, 96 , 48, 24, 12, 6,  3,  2, _      ' 1  9
 480, 240, 120, 60, 30, 15, 7,  4,  2, _     ' 10 18
 576, 288, 144, 72, 36, 18, 9,  4,  2,_      ' 19 27
 672, 336, 168, 84, 42, 21, 10, 5,  3, _     ' 28 36
-256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 37 45
+256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 37 45 ---
 384, 192, 96 , 48, 24, 12, 6,  3,  2, _      ' 46 54
 480, 240, 120, 60, 30, 15, 7,  4,  2, _     ' 55 63
 576, 288, 144, 72, 36, 18, 9,  4,  2, _     ' 64 72
 672, 336, 168, 84, 42, 21, 10, 5,  3, _     ' 73 81
-256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 82 90
+256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 82 90 ----
 384, 192, 96 , 48, 24, 12, 6,  3,  2, _      ' 91 99
 480, 240, 120, 60, 30, 15, 7,  4,  2, _     ' 100 108
 576, 288, 144, 72, 36, 18, 9,  4,  2, _     ' 109 117
 672, 336, 168, 84, 42, 21, 10, 5,  3, _     ' 118 126
-256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 127 135
+256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 127 135 ---
 384, 192, 96 , 48, 24, 12, 6,  3,  2, _      ' 136 144
 480, 240, 120, 60, 30, 15, 7,  4,  2, _     ' 145 153
 576, 288, 144, 72, 36, 18, 9,  4,  2, _     ' 154 162
 672, 336, 168, 84, 42, 21, 10, 5,  3, _     ' 163 171
-256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, 0,0,0,0,0 }   ' 172 185
+256, 128, 64 , 32, 16, 8 , 4 , 2 , 1, _     ' 182 180 ----
+  0,   0,   0,  0,  0, 0 , 0 , 0 , 0, _     ' 181 189
+  0,   0,   0,  0,  0, 0 , 0 , 0 , 0, _     ' 190 198  CUATRILLO
+ 76,  38,  19,  0,  9, 0 , 0 , 0 , 0, _     ' 199 207 (76.8, 38.4, 19.2, 9.6, 4.8, 2.4) QUINTILLO
+  0,   0,   0,  0,  0, 0 , 0 , 0 , 0, _     '208 216
+  0,   0,   0,  0,  0, 0 , 0 , 0 , 0 }      '218 225
+
 ''HARA FALTA VARIOS GRUPOS DE 36, PARA CUATRILLOS, QUINTILLOS, SEISILLOS
+''QUINTILLO 
+'' 380 (+4), 190 (+2) , 95 (+1) ,45(+3)    ,20(+4) , 10(+2) , 5(+1)
+'' 76*4+77 , 38*3+39*2, 19*4+20 ,9*3+10+11 ,2*4+3*5, 2*3+3*2, 3*1+2*2 
+'--------------------------------------------------------------------
 '' Y SEPTILLOS NOTA, NOTA+, SNOTA, SNOTA+, O SEA 36*4=144 POSICIONES MAS
-'' 180+144=  324 POSICIONES           
+'' 180+144=  324 POSICIONES
 ' 96 son 1 seg para negra=60 entonces el tick valdra 1/96=10.41666666 mseg es 3W
 ' el mas chico son 1 parte o sea 10,41 mseg!! son e ldoble de los 5 mseg que usaba!
 ' entonces una negra abarcara 96 columnas

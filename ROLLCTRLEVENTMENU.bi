@@ -593,8 +593,8 @@ StatusBarGadget(BARRA_DE_ESTADO, mensajeEstado)
      Else
           pmTk(ntk).hasta=hasta
      End If
- terminar=NO_TERMINAR_CON_DATOS_CARGADOS: Parar_De_Dibujar=SI
-    
+ ''terminar=NO_TERMINAR_CON_DATOS_CARGADOS: Parar_De_Dibujar=SI
+     detenerpantalla()
      thread3 = threadcall seloctava (desde, hasta)
 '''Print #1,"2 ) ctrl 1028 desde hasta, NB,NA "; desde, hasta, NB, NA
      ThreadWait thread3
@@ -615,8 +615,8 @@ StatusBarGadget(BARRA_DE_ESTADO, mensajeEstado)
      param.ubiroll=ubiroll
      param.ubirtk=ubirtk
      posn=1
-terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
-     
+''terminar=NO_TERMINAR_BARRE_PANTALLA : Parar_De_Dibujar=NO
+     arrancarpantalla()
      
      '-----------------------------------------------------------------------
 Case 1031 ' <========  SELECCION DE CANAL DE LA PISTA (10 DRUMS)
@@ -1390,8 +1390,60 @@ ElseIf ACENTO=SI Then
          ACENTO=NO
 EndIf
  
-     
-     '--------------------------------------------------------------
+Case 1130  '' PPQN
+' PREGUNTAR ok Y GUARDARLO EN ROLLMUSIC.INI ..
+Print #1,"ENTRA A 1130  23:19 01-12-2027 empezo a andar bien hay que veifircar.."
+menuOldStr="[PPQN]"
+Dim As Integer ppqnviejo=PPQN
+Print #1,"VIE3JO PPQN ";ppqnviejo
+Print #1,"archivo  PPQN ";PPQN_ARCHIVO
+If PPQN_ARCHIVO <> ppqnviejo AND PPQN_ARCHIVO > 0 Then
+   ppqnviejo=PPQN_ARCHIVO
+  Print #1,"VIE3JO PPQN AJUSTADO ";ppqnviejo
+EndIf
+
+threadppqn=threadCall EntrarTeclado() '' ok
+ThreadWait threadppqn
+mensajeEstado="CantTicks=CantMin*PPQN*tiempoPatron " & Str(CantTicks) & ". Negra=" & Str(PPQN) & " ticks  tiempoPatron= " & Str(tiempoPatron) & " Cant minutos = " & Str(CantMin)+ " A MAYOR PPQN MAS PRESICION MAS CONSUMO DE MEORIA EN ROLLMUSIC" 
+Print #1,"NUEVO PPQN ";PPQN
+LlenarDurXTick()
+GuardarTablaPPQN(PPQN)
+Dim As float factor=PPQN/ppqnviejo
+Print #1,"FACTOR  ", factor
+If factor <> 1 And ROLLCARGADO= TRUE Then
+   Print #1,"ENTRA A COMPRIMIR EXPANDIR "
+   ReDim TrackNuevo(1 To pmTk(ntk).MaxPos* factor, 1 To lim3) As poli
+   Dim As Integer MaxPosnuevo=0   ''' salida
+   detenerpantalla()   
+
+   threadcmptrk = THREADCALL ComprimirExpandirTrack (ppqnviejo, PPQN, MaxPosnuevo )
+   threadwait threadcmptrk
+
+'' copiar TrackNuevo en el Track(0) o ntk
+   Print #1,"MaxPosnuevo ";MaxPosnuevo
+   'copiaTrackPoliaTrackSec(TrackNuevo(), ntk, MaxPosnuevo)
+
+'' TrackaRoll
+pmTk(ntk).MaxPos=MaxPosnuevo
+MaxPos=MaxPosnuevo
+   TrackaRoll (Track(), ntk , Roll, "nada")
+Print #1,"SALE trackaroll FIN  COMPRIMIR EXPANDIR "
+   arrancarpantalla()
+EndIf
+ '--------------------------------------------------------------
+Case 1131
+Print #1,"ENTRA A 1131  02-12-2026 "
+menuOldStr="[SALTOS_BARRIDO]"
+Dim As Integer saltosviejo=SALTOS_BARRIDO
+Print #1,"VIE3JO SALTOS_BARRIDO ";saltosviejo
+
+threadppqn=threadCall EntrarTeclado() '' ok
+ThreadWait threadppqn
+mensajeEstado="SALTOS_BARRIDO " + Str(SALTOS_BARRIDO) 
+
+
+    
+ '--------------------------------------------------------------
 Case 1200 'Seleccionar  Puertos MIDI-IN SOLO PARA PORTS DE EJECUCION POR AHORA
      ' seleccion de portin , 2:portin. ntkp:salida
      ' ->  npi: numero port entrada DIFERENCIA PARA ABAJO

@@ -2,7 +2,7 @@
 ''' empezamos a estructurar un poco .....06- marzo 2024
 
 Sub LLAMA_GRABAR_ROLL(RESPALDO As String, ByRef intentos As integer)
-     '      Print #1," nombre,  ANTES DE LLAMAR GRABARROLL " ;nombre
+       Print #1," nombre,  ANTES DE LLAMAR GRABARROLL " ;nombre
      Dim  As Integer errorgrabr=3,length=0
      ' MODELITO DE MANEJO DE ERROR ESTUPIDO DE  ARCHIVO PELOTUDO JAJAJ
      'en general requiere dos intentos para grabar, sino deja el archivo vacio un plomo de mierda
@@ -3857,4 +3857,130 @@ Sub GrabaEventosMidiDirecto (f As integer)
      ' ================================FIN MIDI EVENTOSL <<=================
 End Sub
 
+Sub ComprimirExpandirTrack (ppqnviejo As Integer, ppqnnuevo As Integer, ByRef Maxposnuevo As integer )
+
+Dim As Integer MaxposCMP = Maxpos ''no puedo dividir por ppqn porque las notas duran distinto
+Dim As Integer x1,y1, x2,y2,x2off1
+Dim Trackcmp  (1 To MaxposCMP, 1 To lim3 ) As poli ' tracks para COMPRIMIR
+Dim comienzosecuencia As Integer
+Dim As single factor=ppqnnuevo/ppqnviejo ' redondeado a entero
+Print #1,"factor en comprimirExpandirTrack ";factor
+MaxPosnuevo=MaxPos * factor * 10
+Print #1,"MaxPosnuevo definimos TrackNuevo con MAx ";MaxPosnuevo  
+ReDim Tracknuevo  (1 To MaxPosnuevo,1 To lim3) As poli ' tracks para COMPRIMIR
+
+x2=0
+MaxPosCMP=0
+For x1 = 1 To Maxpos  
+
+  For y1= 1 To lim3
+     'copiapos los on off 
+     If Track(ntk).trk(x1,y1).nota > 0 And Track(ntk).trk(x1,y1).dur > 0 And Track(ntk).trk(x1,y1).onoff =2 Then
+        x2=x2+1  
+        comienzosecuencia=1        
+        Trackcmp(x2,y1)=Track(ntk).trk(x1,y1)
+        Print #1,"x1, Track(ntk).trk(x1,y1).dur ";x1, Track(ntk).trk(x1,y1).dur
+        MaxPosCMP=x2
+     Else
+        If Track(ntk).trk(x1,y1).onoff =1 Or Track(ntk).trk(x1,y1).dur =182 Then
+           x2=x2+1  
+           Trackcmp(x2,y1)=Track(ntk).trk(x1,y1)
+           MaxPosCMP=x2
+        Else 
+          If comienzosecuencia=0 Then ' copiamos un inicio vacio si lo hay
+            X2=X2+1
+            Print #1,"X2 ";X2
+            MaxPosCMP=x2
+            TrackCmp(x2,y1)=Track(ntk).trk(x1,y1) 
+          EndIf
+        EndIf    
+     EndIf 
+  Next y1
+ 'copiamos final de secuencia
+
+Next x1
+   Print #1,"MaxPosCMP con los on ";MaxPosCMP
+
+MaxPosNuevo=0 '''borramos para calcular la real de los eventos aunque se uso para dimensionar
+' listo vector comprimido ahora debo expandirlo agregando 183 > al 
+''final de la duracion
+' incrementamos el max proporciona lmente al cambio del ppqn
+
+'EXPANDIR PARA ELLO COPIAMOS EL COMPRIMIDO EN EL NUEVO EXPANDIENDO LO SEGUN
+' LA DURACION
+ comienzosecuencia=0
+ x2=0
+For X1 =1 To MaxPosCMP
+  For y1=1 To lim3
+     If TrackCMP(x1,y1).onoff =2 Then
+        comienzosecuencia=1
+'' expansion  
+       x2=x2+1
+   Tracknuevo(x2,y1) = TrackCMP(x1,y1)
+' calculamos el onoff1 segun la duracion y lo ubicamos en x2off1
+' ajustamos 183 fin de nota >
+     x2off1=x2 + DurXTick(TrackCMP(x1,y1).dur)-1
+Print #1,"x2off1, DurXTick(TrackCMP(x1,y1).dur) ";x2off1, DurXTick(TrackCMP(x1,y1).dur)
+       For i3 As UShort =x2+1  To x2off1  
+        Tracknuevo(i3,y1).nota=181 
+        Tracknuevo(i3,y1).dur =0 
+        Tracknuevo(i3,y1).vol =0 
+        Tracknuevo(i3,y1).pan =0 
+        Tracknuevo(i3,y1).pb  =0 
+        Tracknuevo(i3,y1).patch =0
+        Tracknuevo(i3,y1).onoff=0
+       Next i3
+       '' MaxPosnuevo=MaxPosnuevo+x2off1 
+      x2=x2off1
+      MaxPosnuevo=x2
+     Else
+'cada ticks de ppqn  viejo se multiplica o reduce en ppqnnuevo/ppqnviejo
+' asi el ultimo lugar x2 sin comenzar la secuencia marcara el comienzo de la 
+'' secuencia expandida
+      If TrackCMP(x1,y1).onoff =1 Then
+         x2=x2+1   
+         Tracknuevo(x2,y1) = TrackCMP(x1,y1)
+      Else 
+       If TrackCMP(x1,y1).dur =182 Then
+        x2=x2+1
+        Tracknuevo(x2,y1).nota=0 
+        Tracknuevo(x2,y1).dur =182 
+        Tracknuevo(x2,y1).vol =0 
+        Tracknuevo(x2,y1).pan =0 
+        Tracknuevo(x2,y1).pb  =0 
+        Tracknuevo(x2,y1).patch =0
+        Tracknuevo(x2,y1).onoff=0
+       'Else
+       ' x2=x2+1
+       ' Tracknuevo(x2,y1).nota=181 
+       ' Tracknuevo(x2,y1).dur =0 
+       ' Tracknuevo(x2,y1).vol =0 
+       ' Tracknuevo(x2,y1).pan =0 
+       ' Tracknuevo(x2,y1).pb  =0 
+       ' Tracknuevo(x2,y1).patch =0
+       ' Tracknuevo(x2,y1).onoff=0
+       EndIf
+      EndIf
+      MaxPosnuevo=x2
+     EndIf
+  Next Y1
+
+ 
+Next x1
+''copiar TrackNuevo en Track
+copiaTrackPoliaTrackSec(TrackNuevo() ,ntk, MaxPosnuevo )
+
+
+End Sub
+
+
+Sub CambiaPPQNenRoll (ppqnViejo As Integer, ppqnNuevo As integer)
+
+Dim As Integer nuevaMaxpos = Maxpos * (ppqnNuevo/ppqnviejo)
+
+Dim As inst rollNuevo (1 To nuevaMaxpos, NB To NA )
+
+
+
+End Sub
 
