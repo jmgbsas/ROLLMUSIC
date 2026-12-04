@@ -637,7 +637,12 @@ Print #1, "CARGO PPQN DE TABLA ";rta
    EndIf  
 EndIf
 
-CantTicks=cantMin * PPQN *tiempoPatron'  (15 MIN * 60 * PPQN) = 299520
+''CantTicks=cantMin * PPQN *tiempoPatron'  (15 MIN * 60 * PPQN) = 299520
+'' ahora podriamos empezar con numero de compases o minutos usaremos 5 min
+'' que seria un tema algo largo hoy dia 3min unos 45 compases o 4 min 60 compases 
+'' con un PPQN de 96,, seria suficiente
+cantMin=4
+CantTicks= cantMin * PPQN *tiempoPatron'  
 ' 60 seg * 96 divisiones= 5760 divisiones en 1 min
 ' Y 3W LA MENOR FIGURA 3W DE LA 5ta LINEA de tresillos
 ' iniciamos vector de 15 minutos=660 segundos

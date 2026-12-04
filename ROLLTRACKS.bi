@@ -660,7 +660,7 @@ Sub CargarTrack(Track() As sec, ByRef ntk As Integer , ByRef ubirtk As Integer) 
      '  hasta=pmTk(ntk).hasta
     CantMin=CInt(grabaLim.sonido)
      If CantMin=0 Then
-        CantMin=2
+        CantMin=4
      EndIf
 
      desde=3:hasta=8
@@ -785,20 +785,40 @@ Sub CargarTrack(Track() As sec, ByRef ntk As Integer , ByRef ubirtk As Integer) 
 
      PPQN_ARCHIVO=CInt(mit.ST)
      Print #1,"CARGARTRACK PPQN_ARCHIVO ",PPQN_ARCHIVO
-If PPQN <> PPQN_ARCHIVO And PPQN_ARCHIVO > 0 Then '' PPQN DE ROLLMUSIC.INI
-   PPQN = PPQN_ARCHIVO  '' RESPETAMOS EL DEL ARCHIVO, SI SE DESEA CAMBIAR SE HACE POR MENU
-   Print #1,"SE CARGA PPQN DE ARCHIVO ";PPQN
-'' procesamos el  PPQN de archivo
+
+If PPQN_ARCHIVO=0  Then ''ARCHIVO VIEJO A 96 
+   PPQN_ARCHIVO=96 ''' TOMAMOS EL DEFAULT ANTIGUO
+   Print #1,"ARCHIVO SIN PPQN SE AJUSTA A 96"
+   PPQN=96  
    LlenarDurXTick()
    GuardarTablaPPQN(PPQN)
+Else
+  PPQN=PPQN_ARCHIVO
+   LlenarDurXTick()
+   GuardarTablaPPQN(PPQN)
+
 EndIf
 
 
-      CantTicks=CantMin * PPQN *tiempoPatron '''pmTk(ntk).Ticks 15 min
+ '''    CantMin=dat.CantMin ' una cancion de 10 mimutos si se desea mas el usuaroi lo elegira 
+     If CantMin=0 Then 
+        CantMin= CantTicks/(PPQN*tiempoPatron)
+     EndIf
+     If MaxPos < 10 Then ''no has nada es un track en limpio
+        CantTicks=MaxPos+ PPQN * 120  '' le agregamos 30 compases de 4/4 120/4
+     EndIf
+   
+
      ' NO TOMAMOS LOS SOLO PARA EL CALCULO DE LA MAXPOS
      If CantTicks < pmTk(ntk).MaxPos And ubisolo=0 Then
-          CantTicks = pmTk(ntk).MaxPos '''<- al final se queda con el maxpos
+          CantTicks = pmTk(ntk).MaxPos + PPQN_ARCHIVO *120 ' agregamos 30 compases jmg 24-09-2021
      End If
+     If CantTicks - pmTk(ntk).MaxPos < PPQN_ARCHIVO *16 Then '' 4 compases
+        CantTicks = CantTicks + PPQN_ARCHIVO *120 ' agregamos 30 compases jmg 24-09-2021
+     EndIf  
+
+     CantMin= CantTicks/(PPQN*tiempoPatron)
+
      If ntk >=2 Then ' es una cancion y ahi tiene sentido
           ' para un track solo ntk=0 ,,ntk-1 = -1 daria error
           If CantTicks < pmTk(ntk-1).MaxPos  And ubisolo=0 Then
@@ -849,6 +869,7 @@ EndIf
      ReDim Trabajo  (1 To CantTicks,1 To lim3) As poli
      
      ' configuro el track receptor
+     detenerpantalla()
      ReDim (Track(ntk).trk) (1 To CantTicks, 1 To lim3)
      '    print #1,"*PO = hasta -1 ",  pmTk(ntk).hasta -1
      '    print #1,"Get TrK POLI "
@@ -859,6 +880,7 @@ EndIf
      Else
           '      print #1,"Geteo Trabajo poli ok "
      End If
+     arrancarpantalla()
      ' movemos los datos a Track
      ' -------------------------
      'ReDim compas(1 To CantTicks,1 to Spis) es solo para visualizar
@@ -1251,9 +1273,9 @@ Sub ActualizarRollyGrabarPistaTrk (funcion As String, nroejec As Integer)
      ' que tenia si era un track de cancion pero ojo debo conservar el ntk que pase a roll
      ' a track (0) (nt=0) y este ntk debe ser el del track original vermeos como viene
      ' si estoy navegando con TAB el ntk debe ser el correcto... bororo sus datos:
-     
+          detenerpantalla()
      ReDim (Track(ntk).trk ) (1 To MaxPos ,1 To lim3)
-     
+          arrancarpantalla()
      'If ntk > 0 Then ' falta copiar a ntk=0 tambien ,17-04-2024 ,borro y redimensiono Track(0)
      '  ReDim (Track(0).trk ) (1 To CantTicks,1 To lim3)
      'EndIf
@@ -1584,9 +1606,9 @@ Sub ImportarPistaExterna(nombre As String)
           'necesito copiar el Track(0) al Track(Tope) en memoria esto lo hago ya
           '''copiar Track 0  A Track Tope  no  convien hace sub creo osi...
           Dim As Integer i1,i2
-          
+               detenerpantalla()
           ReDim  (Track(Tope).trk ) (1 To CantTicks, 1 To lim3)
-          
+               arrancarpantalla()
           For i1=1 To pmTk(0).MaxPos
                For i2 = 1 To lim3
                     Track(Tope).trk(i1,i2) = Track(0).trk(i1,i2)

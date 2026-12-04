@@ -3158,10 +3158,7 @@ Sleep 100
      inicioDeLectura=0' Int(Maxpos/NroCol)
      posn=Maxpos- 6  ' no  seria -6 ? decia -2 ahora ticks es -6 es donde termina el ultimo off
      ' maspos es esa posn +1 =MaxPos
-     CantMin=dat.CantMin ' una cancion de 10 mimutos si se desea mas el usuaroi lo elegira 
-     If CantMin=0 Then 
-        CantMin=2
-     EndIf
+     ' cantTicks sera funcion del MAxPos y la cantidad de compases
      
      If posn < 0 Then posn=0 EndIf
      ' crgamos limites Roll de octavas
@@ -3297,7 +3294,7 @@ Dim As Integer PPQN_ARCHIVO
  tip.tp2 = dat.PPQN2
  PPQN_ARCHIVO = tip.st
    Print #1,"PPQN ARCHIVO " ; PPQN_ARCHIVO
-If PPQN_ARCHIVO=0 Then 
+If PPQN_ARCHIVO=0  Then ''ARCHIVO VIEJO A 96 
    PPQN_ARCHIVO=96 ''' TOMAMOS EL DEFAULT ANTIGUO
    Print #1,"ARCHIVO SIN PPQN SE AJUSTA A 96"
    PPQN=96  
@@ -3305,19 +3302,32 @@ If PPQN_ARCHIVO=0 Then
    GuardarTablaPPQN(PPQN)
 Else
   PPQN=PPQN_ARCHIVO
+   LlenarDurXTick()
+   GuardarTablaPPQN(PPQN)
 
 EndIf
-     CantTicks = CantMin*PPQN_ARCHIVO*tiempoPatron   
-     If CantTicks - MaxPos < PPQN_ARCHIVO *16 Then
-        CantTicks = CantTicks + PPQN_ARCHIVO *120 ' jmg 24-09-2021
+
+     CantCompas = MaxPos /(PPQN * 4) '' para un 4/4 o minutos
+       
+     
+     CantMin=dat.CantMin ' una cancion de 10 mimutos si se desea mas el usuaroi lo elegira 
+     If CantMin=0 Then 
+        CantMin= CantTicks/(PPQN*tiempoPatron)
+     EndIf
+     If MaxPos < 10 Then ''no has nada es un track en limpio
+        CantTicks=MaxPos+ PPQN * 120  '' le agregamos 30 compases de 4/4 120/4
+     EndIf
+   
+     If CantTicks - MaxPos < PPQN_ARCHIVO *16  Then '' 4 compases
+        CantTicks = CantTicks + PPQN_ARCHIVO *120 ' agregamos 30 compases jmg 24-09-2021
      EndIf  
      pmTk(0).Ticks=CantTicks
      ntk=0
 '' Redim Roll y TRack ya tiene calculo NB y NA con CantTicks y carga de pmTk.NB y NA
-     Parar_De_Dibujar=SI
+     detenerpantalla()
      Sleep 5
      CambiarDim(0) 
-     Parar_De_Dibujar=NO
+     arrancarpantalla()
   
 
      canalx  = CInt(dat.canalx) ' canal midi cargado en Global si es un track se pasara a info de trck
@@ -5220,11 +5230,11 @@ Sub CambiarDim(redi As Integer)
 Dim ejex As Integer
 
 
-
+detenerpantalla()
 If redi=1 Then 
 ' REDIMENSION EN MEMORIA CON DATOS
 ''terminar=NO_TERMINAR_CON_DATOS_CARGADOS: Parar_De_Dibujar=SI
-   detenerpantalla()
+   
 ''ejex= UBound (Roll.trk,1)
 ''CantTicks=ejex
 '''ReDim  (Roll.trk ) ( 1 To ejex, NB To NA)
@@ -5238,7 +5248,7 @@ Sleep 20
 
 RecalCompas (ritmo)  
 ''terminar=NO_TERMINAR_BARRE_PANTALLA: Parar_De_Dibujar=NO
-arrancarpantalla()  
+  
 '''     ReDim  Preserve (Roll.trk ) ( 1 To ejex, NB To NA)
 ''     ReDim  Preserve (Track(ntk).trk ) (1 To CantTicks, 1 To lim3)
 ''     ReDim  Preserve compas(1 To CantTicks)

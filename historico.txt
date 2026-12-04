@@ -1,3 +1,15 @@
+fix 0.448   Probando la version 0.448 el mejor salto de pantalla en mi ordenador son 50 en vez de 70, el pico maximo de
+   CPU y minimo se acercan y no pasa de 15% cargado sin play y con El grafico levantado. 
+   ( 4 nucleos y 8 Gigas de memoria).fix Error al inicio daba 6 gigas de memoria por cantticks excesivo con 480 PPQN
+0.448 cambiar de PPQN en forma transparente, los vectores Track y Roll, el play andar a la 
+   misma velocidad o Tempo. 
+   SALTOS DE PANTALLA alaumentar los PPQN los ticks por negra este programa consume mas meoria y
+   CPU por el grafico mas pesado, para evitarlo se ajusta tambien los saltos de dibujo de pantalla.
+   Ahora  se dibuja una vez y se saltan 70 ciclos para dibujar de nuevo, se lo ajusta en
+   RollMusic.ini y tambien por menu Opciones item 19.0. Con esta versio vamkos probando como funciona
+   ElPPQN variabla para despues introducir las figuras tillo cuatrillo, quintillo , sestillo,septillo y talves dosillo.
+   (queda pendientes varias cosas como grabar a midi los pitch bend, grabar una cancion a midi, cargar 
+    un midi de solo un track o varios tracks, etc)
  0.447 fix ejecucion por teclado MIDI-IN, se abria un port default hacia consumir mucha cpu al Syntetizador, 
         Prio.exe se actualizo, programita que al pulsarlo llama y Ejecuta a RollMusic con prioridad por 
         encima de lo Normal. Con una o varias pistas de *.ejec cargadas o ninguna, para tocar un teclado midi

@@ -958,8 +958,8 @@ End Type
 Declare Sub Tracks (ByRef nroTrack As integer, ByRef nroCanal As UByte, Roll As inst)
 'Dim Shared As Long PARAR_PLAY_MANUAL = NO,PARAR_PLAY_EJEC = NO,CONTROL3 = NO
 Dim Shared As Long CONTROL3 = NO
-common Shared As Integer NB , NA, CantTicks, tempo, CantMin ''',CantCompas
-CantMin=2  ' pasamos a 2 minutos
+common Shared As Integer NB , NA, CantTicks, tempo, CantMin ,CantCompas
+CantMin=4  ' a 4 minutos para un Track vacion si tiene datos se ajusta alcargar el archivo
 CantTicks=CantMin * PPQN * tiempoPatron ''si t=208 ->299520  ' 96*15*208 ,,172800 PARA TIEMPOPATRON 120
 ' a t=208 cantticks=86400*208/60=299520
 Dim Shared As inst Roll ' para visualizar y tocar

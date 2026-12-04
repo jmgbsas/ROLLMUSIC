@@ -1421,7 +1421,7 @@ If factor <> 1 And ROLLCARGADO= TRUE Then
 
 '' copiar TrackNuevo en el Track(0) o ntk
    Print #1,"MaxPosnuevo ";MaxPosnuevo
-   'copiaTrackPoliaTrackSec(TrackNuevo(), ntk, MaxPosnuevo)
+   
 
 '' TrackaRoll
 pmTk(ntk).MaxPos=MaxPosnuevo
