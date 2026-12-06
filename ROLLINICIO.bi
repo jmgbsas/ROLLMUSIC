@@ -896,6 +896,24 @@ print #1,"gap1 ",gap1
 '---------
 If mxold=0 And myold=0 Then
      GetMouse mxold,myold, , MouseButtons
+Dim ALTONOW As Integer
+   ALTONOW = GetSystemMetrics(SM_CYSCREEN) -10
+
+   If myold >ALTONOW Then 
+      myold=ALTONOW -10
+   EndIf 
+   If Penta_y >= ALTONOW   Then
+      Penta_y = ALTONOW -10
+      myold = ALTONOW -10
+   EndIf
+   If MOUSEY >= ALTONOW   Then
+      MOUSEY = ALTONOW -10
+      myold = ALTONOW -10
+   EndIf
+   If MOUSEY <= 1  Then '''mousey = -1 Then
+      MOUSEY = 1 
+   EndIf
+
 End If
 
 posicion = 1 ' comienzo del roll

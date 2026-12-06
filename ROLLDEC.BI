@@ -55,7 +55,7 @@ operator FreeType.cast() as FT_Library
 end Operator
 
 'Declare Sub RollLoop (c As cairo_t Ptr, Roll As inst)
-'Declare Sub creaPenta (c AS cairo_t Ptr, Roll As inst  )
+''Declare Sub creaPenta (c AS cairo_t Ptr, Roll As inst , llave As ubyte  )
 ' HELP PARA EL PROGRAMA FUTURO...
 'https://www.freebasic.net/forum/viewtopic.php?p=187407&hilit=HtmlHelp#p187407
 'https://www.pinvoke.net/default.aspx/hhctrl.htmlhelp
@@ -111,7 +111,7 @@ Dim shared As Integer cnota, cdur, cvel, cinst,cnEOld,CnE, veoPent=1
 Dim Shared As Integer ev1,ev2,ev3,ev4,ev5,ev6,notaGuia=0,PerGuia=0
 Dim Shared As String RTA, alteracion 
 alteracion=""
-Dim Shared As Integer acumulado=0, controlEdit =0,octavaEdicion=0, pasoZona1=0, pasoNota=0,OCTAVAFIJA, pasoY1, pasoY2
+Dim Shared As Integer acumulado=0, controlEdit =0,octavaEdicion=0, pasoZona1=0, pasoNota=0, pasoY1, pasoY2 ''OCTAVAFIJA
 Dim Shared As integer pasoZona2=0,nroRep=0,esEjecucion=0,pasoZona1Old=0,pasoZona1y=0,pasoZona2y=0
 Dim Shared As Integer vnotaOld=0, vdur=0 ,vnota =0, playloop=0, playloop2=0,SelGrupoNota =0,moverZona=0, copiarZona=0,SelGrupoNotaT =0
 Dim Shared as ubyte  DUR,nota,notacur,suenaunavez=0,canRecal=0,notacurOld, NOBUSCAR=0

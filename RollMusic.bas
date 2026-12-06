@@ -105,7 +105,10 @@ On Error Goto errorhandler
 ' da numeros http://midi.teragonaudio.com/tutr/bank.htm
 'http://midi.teragonaudio.com/progs/software.htm
 ' --------------------------------------------
-nroversion="0.448 cambiar de PPQN en forma transparente lso vectores Track y Roll el play debe andar a la misma velocidad, SALTOS DE PANTALLA"
+nroversion="0.451 ENTRADA NOTAS NO SE VEIA LAS NOTAS MIENTRAS SE ENTRABAN"
+'' 0.450 FIX CANCELACION EN CTRL-M PASANDO MOUSE POR DEBAJO O ENCIMA DEL GRAFICO EJE Y"
+'' 0.449 colores para leer facil las notas, aviso de No conversion de PPQN "
+'' 0.448 cambiar de PPQN en forma transparente lso vectores Track y Roll el play debe andar a la misma velocidad, SALTOS DE PANTALLA"
 '' seguir con Case 1130 ctrlsub 
 '' 0.447 fix ejecucion por teclado MIDI-IN, se abria un port default hacia consumir mucha cpu al Syntetizador, Prio.exe se actualizo"
 '' 0.446 se corrige como pulsar doble puntillo  Ej; I: usamos Bloqueo de Maysuculas, Mayuscula Derecha da lo mismo que MAyuscula Izquierda"
@@ -387,7 +390,7 @@ End Sub
 ' Dim As Any Ptr pt
 ' Dim Shared As Integer ok = 0
 Dim  As Integer  gi = 0
-
+'''Declare Sub creaPenta (c AS cairo_t Ptr, Roll As inst , llave As ubyte  )
 'Print #1,"ANTES ANCHO , ALTO ", ANCHO, ALTO
 If mxold > 0 Then
      

@@ -1,13 +1,7 @@
     Ayuda Prelimiar Básica RollMusic  
-   0.448 cambiar de PPQN en forma transparente, los vectores Track y Roll, el play andar a la 
-   misma velocidad o Tempo. 
-   SALTOS DE PANTALLA alaumentar los PPQN los ticks por negra este programa consume mas meoria y
-   CPU por el grafico mas pesado, para evitarlo se ajusta tambien los saltos de dibujo de pantalla.
-   Ahora  se dibuja una vez y se saltan 70 ciclos para dibujar de nuevo, se lo ajusta en
-   RollMusic.ini y tambien por menu Opciones item 19.0. Con esta versio vamkos probando como funciona
-   ElPPQN variabla para despues introducir las figuras tillo cuatrillo, quintillo , sestillo,septillo y talves dosillo.
-   (queda pendientes varias cosas como grabar a midi los pitch bend, grabar una cancion a midi, cargar 
-    un midi de solo un track o varios tracks, etc)
+     0.451 ENTRADA NOTAS NO SE VEIA LAS NOTAS MIENTRAS SE ENTRABAN"
+     0.450 FIX CANCELACION EN CTRL-M PASANDO MOUSE POR DEBAJO O ENCIMA DEL GRAFICO EJE Y"
+     0.449 colores para leer facil las notas, aviso de No conversion de PPQN "
 -------------------------------------------------------------------------------------------------
      (TODO ESTA BAJO REVISON PARA LA NUEVA VERSION DE ROLLMUSIC CON TICKS, SE ADAPTAN DE A POCO
        Y FUNCIONAN BIEN PARA TICKS . faltan cambios, mejoras Y FIXES )
@@ -37,7 +31,14 @@
         enesta version se optiisa el dibujo a pantalla en relacion 1 a 70 o sea se dibuja 70 veces menos el 
         grafico y por ende menos CPU, nose puede reducir mucho porque la pantalla se hace lenta en responder
         (o seahace lento el teclado o la pantalla con 70 mas o menso juega en equilbri en PC media viejas
-         en nuevas se podra ajustar ) 
+         en nuevas se podra ajustar )    Probando la version 0.448 el mejor salto de pantalla en mi ordenador 
+        son 50 en vez de 70, el pico maximo de  CPU y minimo se acercan y no pasa de 15% cargado sin play
+        y con grafico levantado.  (con 4 nucleos y 8 Gigas de memoria) un archivo de Roll cargado de 
+        10 compases con PPQN=480. A veces al cambiar algun valor de Salto o PPQN parece que no se puede 
+        volver a poner adelante al Grafico, a resolver, pero se puede safar dando click a la ventna de control
+       y luego un click al grafico. o minimizar la ventana de control y otras.
+        
+
 
        SALIR DEL PROGRAMA O DEL GRAFICO: terminaciones posibles, 
        de la ventana grafica se sale con la X derecha arriba del grafico, detiene el play si esta andando

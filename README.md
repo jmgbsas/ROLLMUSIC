@@ -1,4 +1,4 @@
-Este programa está publicado bajo la licencia GPL. Version 0.448
+Este programa está publicado bajo la licencia GPL. Version 0.451
 (ver carpeta Licences/RollMusic)
   Funciona bien en WINDOWS 7 a 10 para 64bits, Windows 11 tambien esta bajo prueba. 
  Si hay partes lentas es mi mala tecnica de programacion sorry...se sugiere pulsar las teclas rapidas por mas tiempo para que responda el comando.

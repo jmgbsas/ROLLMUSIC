@@ -44,13 +44,14 @@ Sub VerTrack  ( Track() As sec ,numtk As Integer)
      Next i2
      
 End Sub
-Sub creaPenta (c As cairo_t Ptr, Roll as inst )
-     
-     
+Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
+''colores para leer mas facil similaridad a un pentagrama
+'' HABRA LINEAS AMARILLAS QUE DIVIDEN NOTAS EJ ENTRE C# Y D AMARILLA
+'' ENTREE YF TAMBIEN ENTRE F# Y G OTRA G# Y A OTRA ENTRE A# Y B OTRA       
      On Local Error Goto fail
      If  Parar_De_Dibujar=SI  Or terminar=TERMINAR_POR_ESCAPE  Then
           Exit Sub
-     End If
+     End If  
      cairo_set_line_width(c, 1)
      ''Dim octava As Integer Ptr
      ''*po va desde hasta -1 hacia abajo
@@ -84,20 +85,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
      cairo_set_font_size (c, font)
      
      ' ======== NOTAS  =========
-     ' cuando hago click en Edit el fondo cambia en main para edicion
-     ' movidol loopde semitonos 11-05-2021
-     'If COMEDIT = TRUE  and estoyEnOctava = nro  Then
-     ' If octavaEdicion=estoyEnOctava Then
-     '    cairo_set_source_rgba(c, 0, 1, 0.5, 1)
-     ' Else
-     '    cairo_set_source_rgba(c, 1, 1, 1, 1)
-     ' EndIf
-     'Else
-     '
-     ' cairo_set_source_rgba(c, 1, 1, 1, 1)
-     'EndIf
-     ' --preubas de encabezado donde pondremos mas informaicon y tal vez menues botoes etc
-     ' nro numero octava
      Penta_y = BordeSupRoll + 14 * ( inc_Penta ) *( nro -1) 'nro esta en el for de barrepenta
      
      '--------------------------
@@ -142,6 +129,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
      '  t= ""
      '--------------------------
      ''===========/////////////////////ES LA 1ER LINEA DE CADA OCTAVA... y la ultima?
+     '''cairo_set_source_rgba(c, 1, 1, 1, 1)
      cairo_move_to(c, 0, Penta_y )
      cairo_line_to(c, ANCHO - 1, Penta_y )
      
@@ -186,33 +174,17 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
      lockhoriz=0 ' teclas der izquierda controles
      lockfont=0
      Dim As Integer lugar=0, sitio
+     
      lugarOld=Penta_y
 
      ' |||||||||||| --------- FOR SEMITONO -------------------
      For semitono = 0 To 11
-          If COMEDIT <> LECTURA  and estoyEnOctava = *po  Then ''+ 1  Then
-               'COLORES DISTINTOS PARA CTRL-M CTRL-N
-               If  OCTAVAFIJA=octavaEdicion Or OctavaEdicion=EstoyenOctava Then 'octavaEdicion=estoyEnOctava
-                    If COMEDIT=ENTRADA_NOTAS Then ' edit normal ingreso nots nuevas
-                         cairo_set_source_rgba(c, 0.3, 1, 0.60, 1) ' verde brillante
-                    End If
-                    If COMEDIT=MODIFICACION_INSERCION Then 'ctrl-m modificacion con X O MOUSE
-                         cairo_set_source_rgba(c, 1, 0.8, 0.5, 1) 'rojo ?
-                    End If
-                    If COMEDIT=SOLO_MODIFICACION Then ' ctrl-n modificacion con nombre nota
-                         cairo_set_source_rgba(c, 0.5, 0.8, 1, 1) 'celeste
-                    End If
-               Else
-                    cairo_set_source_rgba(c, 1, 1, 1, 1)
-               End If
-          Else
-               
-               cairo_set_source_rgba(c, 1, 1, 1, 1)
-          End If
+          
 ' 24-08-2026 hacemos movible la guia de notas derecha izquierda pulsango flechas y may H o may G           
           If notaGuia=0 Then '5 feb 2025
                font= font - 2 ' achicamos notas guias
                cairo_set_font_size (c, font)
+               cairo_set_source_rgba(c, 1, 1, 1, 0.8) '' siempre APAGADAS blancas
                If alteracion="" Then
                   If NotasGuiaSinAlteraciones(semitono) <> "  " Then
                     t = NotasGuiaSinAlteraciones(semitono) + Str(*po -1)
@@ -242,6 +214,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                
           End If
           If PerGuia=1 Then '' percusion 
+               cairo_set_source_rgba(c, 1, 1, 1, 1) ''siempre blancas
                t=""
                vg=(semitono + 35 + 12 * (*po-3) )
                font= font - 2 ' achicamos notas guias
@@ -258,6 +231,21 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                font= font + 2  'vuelve al valor anterior...
                cairo_set_font_size (c, font)
           End If
+          If COMEDIT = LECTURA   Then 
+                  If  semitono=0 Then
+                      cairo_set_source_rgba(c, 0, 0.89, 1, 1)
+                  EndIf
+
+               Select Case  semitono
+                      Case  1,3,5,7,8,10
+                      cairo_set_source_rgba(c, 1, 1, 1, 1)
+                      Case  2,4,6,9,11
+                    cairo_set_source_rgba(c, 1, 1, 1, 0.5) ' 
+
+               End Select  
+
+          End If
+
           t= ""
           ic=0 'indice para  dibujar las duraciones y notas en pantalla automatico
           
@@ -279,7 +267,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                If  NADACARGADO=TRUE  Then
                     indfa=0
                     indfb=0
-                    ''indnota=0
                Else
                     If n <= pmTk(0).MaxPos Then ''' ESTO PARA PISTA UNICA TAL VEZ And n <= pmTk(ntk).MaxPos Then   ' ntk por 0 22-04-2026
                          indfb = CInt(Roll.trk (n, 12 + (*po-1) * 13).dur) ' 103 --dur
@@ -319,7 +306,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                          indfa=0
                     End If
                Else
-                    ''  t3="":t4="" ''esto borraba el final de la secuencia!
                     indfa=0
                End If
                ' =======> fin cifrado acordes----
@@ -360,7 +346,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                     cairo_move_to(c,gap1 + (ic ) *anchofig , Penta_y + 13 * inc_Penta ) '26-01
                     indfb=0
                     cairo_show_text(c, t2)
-                    ''cairo_stroke(c)
                Else
                     t2=""
                     indfb=0
@@ -372,14 +357,13 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                ' apenas usas t2 o t3 hay que borrarlas sino se pudre todo raro
                If t2 >"" Then
                     cairo_show_text(c, t2)
-                   ' cairo_stroke(c)
                     t2=""
                End If
-               ' NO PISAR COLOR DE OCTAVA SELECCIONADA
-               If octavaEdicion<>estoyEnOctava Then ' 28-05-2025 REPOSICION COLORES DE LINEA COMPLETOS
-                    cairo_set_source_rgba(c, 1, 1, 1, 1)
-               End If
-               ' <=========fin escalas y acordes
+               '' NO POR AHORA +++++ NO PISAR COLOR DE OCTAVA SELECCIONADA
+               ''If octavaEdicion<>estoyEnOctava Then ' 28-05-2025 REPOSICION COLORES DE LINEA COMPLETOS
+               ''     cairo_set_source_rgba(c, 1, 1, 1, 1)
+               ''End If
+               '' <=========fin escalas y acordes
                
                '' ver si peudo borrar esto 10-04-2022 ÇÇÇÇ
                ' Print #1,"n semitono *po  "; n; " ";semitono; " "; *po; " ARGU: ";(11- semitono  + (*po -1) * 13)
@@ -397,7 +381,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                                         Roll.trk (n, 11-semitono + (hasta -nro) * 13 ).dur = 0
                                         Roll.trk (n, 11-semitono + (hasta -nro) * 13 ).nota = 181
                                         Roll.trk (n, 11-semitono + (hasta -nro) * 13 ).onoff = 0
-                                        ''Print #1,"esta metiendo espacios?"
                                         If fijarEspacio=0 Then
                                              espacio=0
                                         End If
@@ -453,10 +436,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                               indfaux=181
                          EndIf ' t no puede quedar en un scope dsitinto se hace shared
                          
-                         ''If Roll.trk (n, 11- semitono + (*po-1) * 13).dur=183 Then '26-feb2025
-                         ' Print #1,"UN 183 DETECTADO EN CREAPENTA, n ";n
-                         '''  cairo_move_to(c, gap1 + ic * anchofig , Penta_y + (semitono+1 ) * inc_Penta - 4)
-                         ''EndIf
                          If indf=181 And resumen=1 Then
                               If interva > 0 Then
                                    separaenuno=separaenuno +1
@@ -469,12 +448,29 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                                    
                               End If
                          Else
-                        cairo_set_source_rgba(c, 1, 1, 1, 1)
+                       '''NO POR AHORA  cairo_set_source_rgba(c, 1, 1, 1, 1)
                               If indf = 181 Then
                                    t= "    "
                               Else
-                                 
-                                   t= figura(indf)
+'--------------
+          If COMEDIT <> LECTURA  and estoyEnOctava = *po  Then ''+ 1  Then
+               'COLORES DISTINTOS PARA CTRL-M CTRL-N
+               ''' sacamos octavafija If  OCTAVAFIJA=octavaEdicion Or OctavaEdicion=EstoyenOctava Then 'octavaEdicion=estoyEnOctava
+               If   OctavaEdicion=EstoyenOctava Then 'octavaEdicion=estoyEnOctava
+                    If COMEDIT=ENTRADA_NOTAS Then ' edit normal ingreso nots nuevas
+                         cairo_set_source_rgba(c, 0.3, 1, 0.60, 1) ' verde brillante
+                    End If
+                    If COMEDIT=MODIFICACION_INSERCION Then 'ctrl-m modificacion con X O MOUSE
+                         cairo_set_source_rgba(c, 1, 0.8, 0.5, 1) 'rojo ?
+                    End If
+                    If COMEDIT=SOLO_MODIFICACION Then ' ctrl-n modificacion con nombre nota
+                         cairo_set_source_rgba(c, 0.5, 0.8, 1, 1) 'celeste
+                    End If
+               EndIf
+          EndIf
+
+'--------------                              
+                              t= figura(indf)
                               End If
                               If superposicion=SI And n <= pmTk(3).MaxPos Then
                                    If indfaux = 181 Then
@@ -483,7 +479,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                                         taux= figura(indfaux)
                                    End If
                               End If
-                              ''cairo_show_text(c,t)
                          End If
                          
                          ' ////////dar color al font en una determinada posicion durante el play
@@ -514,7 +509,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                                    ' se supone que n esta moviendose barrieno en x
                               End If
                               
-                              '''  cursor(c,n,nro,Roll)
+                              '''''cursor(c,n,nro,Roll) ' crea una cinta lo sacopaor ahora
                               cairo_set_source_rgba(c, 1, 1, 1, 1)
                          End If
                          
@@ -526,58 +521,49 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                               ' lineas de pulso CELESTE NOVA CONFUNDE CON CTRL-N cairo_set_source_rgba(c, 0.5, 0.8, 1, 1)
                             If compas(n).nro =0  Then ' que no escriba sobre los ticks
                               If Compas(n).pulso = PPQN And Compas(n).Posi <> n Then '''negras
-                                  ' cairo_set_line_width(c, 0.5)
                                    cairo_set_source_rgba(c, 0.7, 0.7, 0.7, 1)  '' GRIS ?
 
                                    cairo_move_to(c,gap1 + (ic ) *anchofig +anchofig , Penta_y)
                                    cairo_line_to(c,gap1 + (ic ) *anchofig +anchofig, Penta_y + 12 * inc_Penta )
-                                   '    print #1, "|";
                                    cairo_move_to(c,gap2 + (ic ) *anchofig +anchofig, Penta_y + 12.5 * inc_Penta )
                                    t=Str(Compas(n).pulso)
                                    cairo_show_text(c,t)
-
+                                   cairo_set_source_rgba(c, 1, 1, 1, 1)
                               EndIf
                               If anchofig > 1.3 Then 
-                                If Compas(n).pulso = 48 Then ' corcheas
-                                  ' cairo_set_line_width(c, 0.5)
+                                If Compas(n).pulso = PPQN/2 Then ' corcheas
                                    cairo_set_source_rgba(c, 0.7, 0.7, 0.7, 1)  '' GRIS ?
                                    cairo_move_to(c,gap1 + (ic ) *anchofig +anchofig , Penta_y)
                                    cairo_line_to(c,gap1 + (ic ) *anchofig +anchofig, Penta_y + 12 * inc_Penta )
-                                   '    print #1, "|";
                                    cairo_move_to(c,gap2 + (ic ) *anchofig +anchofig, Penta_y + 12.5 * inc_Penta )
                                    t=Str(Compas(n).pulso)
                                    cairo_show_text(c,t)
-
+                                   cairo_set_source_rgba(c, 1, 1, 1, 1) 
                                 EndIf
                                EndIf
                                If anchofig > 2.0 Then
-                                If Compas(n).pulso = 24 Then ' semicorcheas
-                                  ' cairo_set_line_width(c, 0.5)
+                                If Compas(n).pulso = PPQN/4 Then ' semicorcheas
                                    cairo_set_source_rgba(c, 0.7, 0.7, 0.7, 1)  '' GRIS ?
                                    cairo_move_to(c,gap1 + (ic ) *anchofig +anchofig , Penta_y)
                                    cairo_line_to(c,gap1 + (ic ) *anchofig +anchofig, Penta_y + 12 * inc_Penta )
-                                   '    print #1, "|";
                                    cairo_move_to(c,gap2 + (ic ) *anchofig +anchofig, Penta_y + 12.5 * inc_Penta )
                                    t=Str(Compas(n).pulso)
                                    cairo_show_text(c,t)
-
+                                   cairo_set_source_rgba(c, 1, 1, 1, 1)
                                 EndIf
                               EndIf
                               If anchofig > 3.0 Then
-                                If Compas(n).pulso = 12 Then '' fusa
-                                  ' cairo_set_line_width(c, 0.5)
+                                If Compas(n).pulso = PPQN/8 Then '' fusa
                                    cairo_set_source_rgba(c, 0.7, 0.7, 0.7, 1)  '' GRIS ?
                                    cairo_move_to(c,gap1 + (ic ) *anchofig +anchofig , Penta_y)
                                    cairo_line_to(c,gap1 + (ic ) *anchofig +anchofig, Penta_y + 12 * inc_Penta )
-                                   '    print #1, "|";
                                    cairo_move_to(c,gap2 + (ic ) *anchofig +anchofig, Penta_y + 12.5 * inc_Penta )
                                    t=Str(Compas(n).pulso) 
                                    cairo_show_text(c,t)
-
+                                   cairo_set_source_rgba(c, 1, 1, 1, 1)
                                 EndIf
                               EndIf 
                             EndIf  
-                              ''''If Compas(n).Posi = n Then ' cada 4 negras 384 ticks
                               if compas(n).nro > 0 Then
                     
                                    ' aca tambien tendremos las repeticiones si estan las leemos y la usamos en el play
@@ -586,7 +572,8 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                                    ' print #1,"lugar ",15
                                   ' cairo_set_line_width(c, 1)
 
-               If  OCTAVAFIJA=octavaEdicion Or OctavaEdicion=EstoyenOctava Then 'octavaEdicion=estoyEnOctava
+               ''' sacamos octavafija If  OCTAVAFIJA=octavaEdicion Or OctavaEdicion=EstoyenOctava Then 'octavaEdicion=estoyEnOctava
+               If   OctavaEdicion=EstoyenOctava Then 'octavaEdicion=estoyEnOctava
                     If COMEDIT=ENTRADA_NOTAS Then ' edit normal ingreso nots nuevas
                          cairo_set_source_rgba(c, 0.3, 1, 0.60, 1) ' verde brillante
                     End If
@@ -596,28 +583,20 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                     If COMEDIT=SOLO_MODIFICACION Then ' ctrl-n modificacion con nombre nota
                          cairo_set_source_rgba(c, 0.5, 0.8, 1, 1) 'celeste
                     End If
-               Else
-                                   cairo_set_source_rgba(c, 1, 1, 1, 1)
- 
-               EndIf
-                                   cairo_move_to(c,gap1 + (ic ) *anchofig +anchofig , Penta_y)
-                                   cairo_line_to(c,gap1 + (ic ) *anchofig +anchofig, Penta_y + 12 * inc_Penta )
-                                   '    print #1, "|";
-                                   cairo_move_to(c,gap2 + (ic ) *anchofig +anchofig, Penta_y + 12.5 * inc_Penta )
-                                   t=Str(Compas(n).nro)
-                                   cairo_show_text(c,t)
+               End If 
+                    cairo_move_to(c,gap1 + (ic ) *anchofig +anchofig , Penta_y)
+                    cairo_line_to(c,gap1 + (ic ) *anchofig +anchofig, Penta_y + 12 * inc_Penta )
+                    cairo_move_to(c,gap2 + (ic ) *anchofig +anchofig, Penta_y + 12.5 * inc_Penta )
+                    t=Str(Compas(n).nro)
+                    cairo_show_text(c,t)
 
-                              End If
-                              '   Print #1,"lugar ",16
-                              ' para trasponer por grupo on un ctrl+click en un lugar vertical no mostramos
+                         End If
                               If (n = pasozona1 Or n =pasoZona2 ) And SelGrupoNotaT<>2 Then '26-06-2021
-                                  ' cairo_set_line_width(c, 1.5)
-                                   '''cairo_set_source_rgba(c, 1, 1, 1, 1)
+
                                    cairo_set_source_rgba(c, 1, 1, 0.2, 1) '''amarillo ?
 '--------------
                                    cairo_move_to(c,gap1 + (ic ) *anchofig +anchofig , Penta_y)
                                    cairo_line_to(c,gap1 + (ic ) *anchofig +anchofig, Penta_y + 12 * inc_Penta )
-                                   '    print #1, "|";
                                    cairo_move_to(c,gap2 + (ic ) *anchofig +anchofig, Penta_y + 12.5 * inc_Penta )
 
 '----------------
@@ -626,9 +605,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                                    cairo_show_text(c,t)
                                    
                               End If
-                              ' If code > NA Then
-                              ' Print #1,"mayor que NA,code ", NA,code
-                              ' EndIf
                               
                               code=Roll.trk (n, repeind).nota
                               repe=Roll.trk (n, repeind).vol
@@ -639,21 +615,17 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                                    Select Case code
                                    Case 210
                                         t="[:"
-                                        '          Print #1,"code 210, *po= ", *po, t
                                    Case 211
                                         t= Str(repe)+":]"
-                                        '         Print #1,"code 211, *po= ", *po, t
                                    End Select
                                    cairo_show_text(c,t)
                               End If
                               
                          End If
                          
-                        ' cairo_move_to(c, gap1 + ic * anchofig , Penta_y + (semitono +1)* inc_Penta - 6)
                          ic =ic+1 ' adelanta una posicion ???
                          
-                         ''cairo_set_line_width(c, 1)
-                         '''    Exit For ' sale para saltear las nota=0, dur=0 ¿?, estaba mal creo debo mostrar todo
+
                     Else
                          ic=ic+1
                          '------------
@@ -673,24 +645,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                'con ic * 40 es + 32 osea ic * 40 + 32
           cairo_stroke(c)     
           Next n
-          ''  Sleep 2 ' sumamos mas frenos se pone lento bajamos a 5 y da 12% max en play
-          ' sin nada toma  en play 22% 10 % mas! lamitad 2.5 no sepuede valores decimales
-          ' entonces 2
-          'Sleep 2 ' con play 15% cpu y no pierde velocidad, f2,f3 lento
-          
-          
-          
-          
-          
-          
-          'Else
-          'print #1, " n= ";n; " posn=";posn;" MaxPos=";MaxPos;" Posishow=";Posishow
-          'EndIf
-          ' incremento aca ? raro lo deberia incrementar al cargar notas
-          'If n  > MaxPos Then
-          '  MaxPos = n
-          '
-          '  EndIf
           
           '--------TRAZADOI DE LINEAS VERTICALES GUIA DE COMPAS 1ERA VERSION
           
@@ -708,18 +662,15 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
           lugar=Penta_y + (semitono +1) * inc_Penta
           cairo_move_to(c, 0, lugar )
           '' TRAZADO DE LINEAS HORIZONTALES DE LA OCTAVA
-          cairo_line_to(c, ANCHO - 1, lugar)
-          
-          
+
+          cairo_line_to(c, ANCHO - 1, lugar) '''VARIAR EL COLOR 
+
           If GrabarPenta=0 Then 'çççç NO ESTABA
                If (mousey <= lugar) And (mousey >= lugarOld ) Then
                     nsE=semitono + 1 'semitono ahora va desde 0 a 11 usado por entrada de teclado y ahroa mouse
                     nR=(11-semitono) + (*po -1 ) * 13 ''+ (desde -1)*13 ' indice de la nota en Roll , en algo será util.
-                    '  If *po=1 Then
-                    '   Print #8, "nR octava 1 ",nR
-                    '  EndIf
                     PianoNota= nR - restar (nR)
-                    ''' desèjando nsE = 11 -nR   +  (*po -1 ) * 13 + 1
+
                End If
                lugarOld=lugar
           Else 'çççç ELSE NO ESTABA
@@ -734,7 +685,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                Exit For
           End If
           
-          
+
      Next semitono
      Sleep 1
      
@@ -847,7 +798,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
                EnOctava=1
                ' CURSOR
                If COMEDIT=SOLO_MODIFICACION or COMEDIT=MODIFICACION_INSERCION  Or play=SI Or playb=SI   Then ' ctrl-m y ctrl-n ch
-                     cursor(c,posishow,nro,Roll) ' posicion por n 26-10-2021 se arreglo curpos
+                     cursorSub(c,posishow,nro,Roll) ' posicion por n 26-10-2021 se arreglo curpos
                End If
                
                
@@ -862,7 +813,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst )
      Else
           
           If COMEDIT=SOLO_MODIFICACION   Or play=SI Or playb=SI  Then ' solo ctrl-m ?
-               cursor(c,posishow,nro,Roll) ' posicion por n 26-10-2021 se arreglo curpos
+               cursorSub(c,posishow,nro,Roll) ' posicion por n 26-10-2021 se arreglo curpos
                '' YA PROBADO
                '''cursor(c,posicion,nro,Roll) ' posicion por n 26-10-2021 se arreglo curpos
           End If
@@ -1043,35 +994,27 @@ Sub barrePenta (c As cairo_t Ptr, Roll as inst  )
      '------------------
      '''NroCol=(ANCHO / anchofig ) - 4 07-03 lo puse pero no se si ahce cancelar
      '' no no es esto...lo que hace cancelar...
-     Dim i As Integer
-     
+     Dim  As Integer i,oldi
+     Dim as ubyte llave=0 
      For i = desde To hasta ' 3 a 8 por omision
           nro = i
-''    Dim t1 As Double
-''    t1 = Timer
-         threadcreaPenta = ThreadCall   creaPenta (c, Roll )
+         cairo_set_source_rgba(c, 1, 1, 1, 1)
+
+         threadcreaPenta = ThreadCall  creaPenta (c, Roll, llave )
          ''SetThreadPriority(threadcreaPenta , THREAD_PRIORITY_HIGHEST) ''20 ) ' SI NO LO ACELERO PARPADEA NODIBUJA TODO PORQUE QUEDA LENTO
          ThreadWait threadcreaPenta
+        llave=1
 
-''     Print #1,  "Trabajo real: "; (Timer - t1) * 1000; " ms" '''25 MSEG
-''' SIN THREAD NI PRIORIDAD TARDA 40 MSEG * 8 PCTAVAS = 320 MSEG
-''' 25 mseg * 8 = 200 mseg ganamos 120 mseg!! con 4 nucleos
-''' lo maximo que seaceleraria es con 8 nucleos si barra 8 octavas
-''' por 0mision barro desde 4 a 8 4 octavas  25 * 4 = 100 mseg            
-             'endif
 
           If *po = 99 then ''''saco esto no se porque 03-11-2025 Or *po=3 Then
                *po = hasta -1 ' 8 por ejemplo => *po=7
                Exit For
 
           End If
-        ' Sleep 3 
      Next i
-     '''Sleep 15
      
 End Sub
 
-'Roll Main Loop ACA NO APARECE EL VECTOR DE ROLL
 
 
 sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
@@ -1394,48 +1337,29 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
 
 ''VAMOA A LLAMAR ESTA RUTINA CADA TANTOS MILISEGUNDOS
 '' CADA 10 MSEG VEREMOS
+  
+   If mousey >ALTO Then 
+      mousey=ALTO -10
+   EndIf 
+   If mousey < 0 Then 
+      mousey=ALTO -10
+   EndIf 
 
- 
            If (terminar=NO_TERMINAR_BARRE_PANTALLA Or Parar_De_Dibujar=NO)  Then
                  
                '''''       Print #1,"DESDE HASTA ", desde , hasta
                   ''    MutexLock MutexSincro
                 Dim i As Integer
-          '      If i=0 Then   
-          '         i = desde
-          '      Else 
-          '         i = i +1
-          '      EndIf
-          '      nro = i    
-          '      If i= hasta +1 Then  ' 3 a 8 por omision
-          '         i=desde
-          '      EndIf  
-          '     For i= desde To hasta
-          '       nro = i
                  threadPenta = ThreadCall barrePenta (c, Roll )
                  ThreadWait threadPenta
      
-          ''       SetThreadPriority(threadPenta,THREAD_PRIORITY_HIGHEST)
-          '       If *po = 99 then ''''saco esto no se porque 03-11-2025 Or *po=3 Then
-          '          *po = hasta -1 ' 8 por ejemplo => *po=7
-               ''Sleep 5 '16-05-2026
-               'Call Sleep with 25ms or less to release time-slice when waiting for user input
-               ' or looping inside a thread. This will prevent the program from
-               ''unnecessarily hogging the CPU.
-
-          '          Exit for
-          '       End If
-                  
-          '    Next i 
+ 
                  pubi=0
                  If VerMenu=1 Then
-                    GetMouse mouseX, mouseY, , MouseButtons
-                         menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
-                    cairo_stroke(c)
-                    botones(hWnd, cm, ANCHO,ALTO) ' este despues sinocrash
-                    cairo_stroke(cm) ' cm despues de c sino crash
+                    ''GetMouse mouseX, mouseY, , MouseButtons
+                    menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
+                    botones(hWnd, cm, ANCHO,ALTO) ' este despues sinocrash    
                 End If
-                '''MutexUnLock MutexSincro
                 If   INICIO_BARRIDO >=1 Then
                      detenerpantalla()
                      INICIO_BARRIDO =0
@@ -1444,7 +1368,7 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                 EndIf
            Else
               INICIO_BARRIDO=INICIO_BARRIDO+1
-                If   INICIO_BARRIDO >=SALTOS_BARRIDO Then ''02-12-2026 70 veces menos de escritura a pantalla
+                If   INICIO_BARRIDO >= SALTOS_BARRIDO Then ''02-12-2026 70 veces menos de escritura a pantalla
                      arrancarpantalla()
                      INICIO_BARRIDO =0
                 EndIf
@@ -1453,8 +1377,7 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                  
           ScreenUnLock()
 
-            ''' Sleep 41   ''' a 48 FPS ,,,,41ms -> 24 FPS, 16ms -> 60 FPS , 21ms-> 48 FPS  22-07-2026
-          
+         
           
           
           
@@ -1845,8 +1768,8 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                                    curpos = MaxPos
                               End If
                          End If
-                         GetMouse mouseX, mouseY, , MouseButtons
-                         menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
+                         ''GetMouse mouseX, mouseY, , MouseButtons
+                         ''menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
                     End If
                     Exit Do
                End If
@@ -1904,8 +1827,8 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                                    curpos = 0
                               End If
                          End If
-                         GetMouse mouseX, mouseY, , MouseButtons
-                         menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
+                         ''GetMouse mouseX, mouseY, , MouseButtons
+                         ''menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
                     End If
                     Exit Do
                End If
@@ -1922,6 +1845,7 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                
                ' 03-02-2022 screen event me pone con su 80 trasponer=1 hace una asignacion !!!
                If MultiKey(SC_DOWN)  Then  ' el screenevent me pone trasponer en 1 la puta e.scancode = 80 Then  ' <===== SC_DOWN pulso
+ArmarMenuModif=FALSE '' EVITAR MENU CONTEXTUAL MOUSE
                     ''Print #1,"trasponer, SelGrupoNotaT, indicePosOld, indicePosUltimaGrupo "; trasponer, SelGrupoNotaT, indicePosOld, indicePosUltimaGrupo
                     deltaz=1
                     ''' Print #1,"MultiKey (SC_DOWN) , trasponer = ",trasponer
@@ -1995,6 +1919,7 @@ sub  RollLoop (ByRef param As pasa) ' (c As cairo_t Ptr, Roll As inst)
                End If
                
                If MultiKey (SC_UP)  Then
+ArmarMenuModif=FALSE '' EVITAR MENU CONTEXTUAL MOUSE
                     deltaz=1
                     '''Print #1,"MultiKey (SC_UP) , trasponer = ",trasponer
                     If trasponer=0 Then
@@ -4699,18 +4624,18 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                          '===========================EVENT_WINDOW_GOT_FOCUS================================
                          ' ********************************************************************************
                     Case EVENT_WINDOW_GOT_FOCUS
-                         fueradefoco=NO
+                        ''' fueradefoco=NO
                          
                          ' ********************************************************************************
                          '===========================EVENT_WINDOW_LOST_FOCUS=====================================
                          ' ********************************************************************************
                     Case EVENT_WINDOW_LOST_FOCUS
                          If play = SI Or playb=SI Or Cplay=sI Then ' fuera pero en play
-                              fueradefoco=NO
+                            ''  fueradefoco=NO
                          Else     ' fuera de y sin play reducimos consumo CPU
                               'Print #1,"1-sleep "; timer
                               '  Sleep 20 '12-06-2022 lo puse denuevo
-                              fueradefoco=SI
+                            ''  fueradefoco=SI
                          End If
                          
                          ' ********************************************************************************
@@ -4719,11 +4644,11 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                          ' 23-08-21 CPU consumo fuera de foco
                     Case EVENT_MOUSE_EXIT ' mouse fuera de pantalla del programa
                          If play = SI Or playb=SI Or Cplay=sI Then ' fuera pero en play
-                              fueradefoco=NO
+                           ''   fueradefoco=NO
                          Else     ' fuera de y sin play reducimos consumo CPU
                               '  Print #1,"2-sleep ";timer
                               '   Sleep 20 '12-06-2022 lo puse denuevo
-                              fueradefoco=SI
+                            ''  fueradefoco=SI
                          End If
                          ' ********************************************************************************
                          '===========================EVENT_MOUSE_BUTTON_PRESS==============================
@@ -5070,6 +4995,7 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                          End If
                          '-------------------------------------------------------------------------------------
                          If e.scancode = SC_LEFT Then
+ArmarMenuModif=FALSE '' EVITAR MENU CONTEXTUAL MOUSE
                               deltaz=1
                               If DUR > 0 And DUR <= 180 Then
                                    deltax=  DurXTick(DUR)
@@ -5100,8 +5026,8 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                                    End If
                                    
                               End If
-                              GetMouse mouseX, mouseY, , MouseButtons
-                              menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
+                              ''GetMouse mouseX, mouseY, , MouseButtons
+                              ''menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
                               Exit Do
                               
                          End If
@@ -5109,6 +5035,7 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                          '----------------------------------------------------------------
                          If e.scancode = SC_RIGHT Then
                               ''Print #1,"ENTRA POR ACA SOLO ???"
+ArmarMenuModif=FALSE '' EVITAR APARESCA EL MENU CONTEXTUAL
                               deltaz=1
                               If DUR > 0 And DUR <= 180 Then
                                    deltax=  DurXTick(DUR) ' 1 a 9 solamente
@@ -5143,8 +5070,8 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                                         End If
                                    End If
                               End If
-                              GetMouse mouseX, mouseY, , MouseButtons
-                              menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
+                              ''GetMouse mouseX, mouseY, , MouseButtons
+                              ''menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
                               
                               Exit Do
                          End If
@@ -5280,6 +5207,7 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                         ' End If
                          '----------------------------------------------------------
                          If e.scancode = 75 Then ' <=====  SC_LEFT repeat
+ArmarMenuModif=FALSE '' EVITAR MENU CONTEXTUAL MOUSE
                               deltaz=1
                               If DUR > 0 And DUR <= 180 Then
                                    deltax=  DurXTick(DUR) ' 1 a 9 solamente
@@ -5311,14 +5239,15 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                                    End If
                                    '    EndIf
                               End If
-                              GetMouse mouseX, mouseY, , MouseButtons
-                              menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
+                              ''GetMouse mouseX, mouseY, , MouseButtons
+                              ''menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
                               Exit Do
                               
                               
                          End If
                          
                          If e.scancode = 77 Then ' <======= SC_RIGHT repeat
+ArmarMenuModif=FALSE ' EVITAR APARESCA MENU ONTEXTUAL MOUSE
                               deltaz=1
                               If DUR > 0 And DUR <= 180 Then
                                    deltax=  DurXTick(DUR) ' 1 a 9 solamente
@@ -5350,8 +5279,8 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                                    End If
                                    ''      EndIf
                               End If
-                              GetMouse mouseX, mouseY, , MouseButtons
-                              menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
+                              ''GetMouse mouseX, mouseY, , MouseButtons
+                              ''menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
                               Exit Do
                               
                          End If
@@ -5505,6 +5434,19 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                '-------------------------------------------------------------------
                If cargacancion=NO_CARGAR_PUEDE_DIBUJAR  Then ' evita flickr por carga de cancion
                     GetMouse mouseX, mouseY, , MouseButtons   ' <=======  CLICK EVENTOS
+Dim As Integer ALTONOW 
+            ALTONOW = GetSystemMetrics(SM_CYSCREEN) -10   
+                 If mousey >= ALTONOW  Then 
+                       mousey=ALTONOW -10
+                 EndIf
+   
+   If Penta_y >= ALTONOW   Then
+      Penta_y = ALTONOW -10
+   EndIf
+   If MOUSEY <= 1  Then '''mousey = -1 Then
+     MOUSEY = 1 
+   EndIf
+
                End If
                ' BASICO DE TIPOS DE EDICION O LECTURA A MODIFICAR SEGUN ESTE CRITERIO NUEVO 20-05-2025
                ' cursorVert = 0 +  cursorHori = 0 + COMEDIT=FALSE  LECTURA
@@ -5578,6 +5520,15 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                                    s3 = 1
                                    controlEdit=0
                                    posishow=posicion
+'----------------
+''MOVEMOS A DERECHA UN POCO PARA VER LOS QUE SE AGREGA 451
+                         posicion=posicion + NroCol
+                         'If posicion > MaxPos Then
+                         '     posicion = MaxPos
+                         'End If
+                         posishow=posicion
+
+'-----------------
                                    Exit Do
                               Else
                                    If s3=1 Then ' VIENE DE COMEDIT=TRUE PASAMOA A FALSE
@@ -5585,6 +5536,12 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                                         '           MaxPos=maxposTope ''13-05-2026
                                         '           posn=MaxPos-6  ''13-05-2026
                                         '        EndIf
+                                        posicion=posicion - NroCol ''volvemos haic atras 451
+                                        If posicion <= 0 Then
+                                           posicion=1
+                                           posishow=posicion
+                                        EndIf
+
                                         COMEDIT=LECTURA '': s3 = 0 ' solo LECTURA 06-12-2021
                                         Print #1, "INVESTIGO COMEDIT ENTRO X FALSE EN MAIN S3: ",S3
                                         'posicion= posicion + curPOS ' estaba mal no va 3-3-21 jmg
@@ -7106,6 +7063,9 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                          If resize = TRUE And usarmarco=0 Then ' <=====  MOVER Y REDIMENSIONAR LA PANTALLA NO TAN FACIL
                               'CLICKEAR CERCA DEL CENTRO Y DRAGAR DERECHA IZQUIERDA ARRIBA ABAJO
                               m.res = GetMouse( m.x, m.y, m.wheel, m.buttons, m.clip )
+                                If m.y >ALTO Then 
+                                   m.y=ALTO
+                                  EndIf
                               If m.buttons = 1 And (m.x > 5 ) And (m.y > 5 ) Then
                                    'dim as integer desktopwidth,desktopheight
                                    
@@ -7494,6 +7454,7 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                     If  COMEDIT<>LECTURA  Then
                          If  COMEDIT=MODIFICACION_INSERCION  Then
                               If MouseButtons And 1 Then
+ArmarMenuModif=FALSE '' EVITAR APARESCA EL MENU CONTEXTUAL
                                    notacur=nsE
                                    If curposClickDerecho=0 Then
                                         curpos=Int((mousex- gap1 )/anchofig) ' no lo toma 27-07-2025
@@ -7511,7 +7472,7 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
                                    If RollDur >0 And (COMEDIT=SOLO_MODIFICACION  Or COMEDIT=MODIFICACION_INSERCION) Then
                                         DUR=RollDur
                                    End If
-                                   OCTAVAFIJA=octavaEdicion
+                                   ''' sacamos octava fija OCTAVAFIJA=octavaEdicion
                               End If
                          Else   'ENTRADA_NOTAS
                               octavaEdicion = EstoyEnOctava
@@ -8093,11 +8054,11 @@ Print #1, "posicion del on siguiente posn, nota, posnoff "; posn, nota, posnoff
           ''
 
           '' -------------- FIN LOOP2 ------------
-          While inkey <>"" :wend
+          '''While inkey <>"" :wend
 
-          If fueradefoco=SI  And (play = NO) and (playb=NO) And (Cplay=NO) Then
-               Sleep 5 ' ESTO HACE QUE LA CINTA CORRA SUAVE
-          End If
+         ''' If fueradefoco=SI  And (play = NO) and (playb=NO) And (Cplay=NO) Then
+               Sleep 15 ' ESTO HACE QUE LA CINTA CORRA SUAVE
+         ''' End If
           
      Loop 'do  nro 1 1182    FINMAIN1
      '''''While InKey <> "": Wend e come los ketstrikes aca no conviene

@@ -1006,6 +1006,19 @@ Do
   ThreadWait threadPenta
 
   GetMouse mouseX, mouseY, , MouseButtons '' DE ACA TOMA X Y DE MOUSE PAR EL MENU
+Dim As Integer ALTONOW 
+ ALTONOW = GetSystemMetrics(SM_CYSCREEN) -10
+   If mousey > ALTONOW  Then 
+      mousey=ALTONOW -10
+   EndIf
+   If Penta_y >= ALTONOW   Then
+      Penta_y = ALTONOW -10
+   EndIf
+ IF MOUSEY <= 1  Then '''mousey = -1 Then
+   MOUSEY = 1 
+ 
+ EndIf
+
    menu(c,cm, posicion,menuNro, Roll,ubiroll,ubirtk)
    cairo_stroke(c)
    botones(hWnd, cm, ANCHO,ALTO) ' este despues sinocrash
@@ -1032,7 +1045,22 @@ Print #1, "ejeYMax "; ejeYMax
 Print #1, "ejeYMin "; ejeYMin
 Print #1, "intervaloY "; intervaloY    
  my1 = 11- nsE + (*po-1) * 13
+Dim As Integer ALTONOW 
     GetMouse mouseX, mouseY, , MouseButtons
+    ALTONOW = GetSystemMetrics(SM_CYSCREEN) -10
+    If mousey >= ALTONOW Then 
+      mousey=ALTONOW -10
+    EndIf
+IF MOUSEY <= 1  Then '''mousey = -1 Then
+   MOUSEY = 1 
+    
+EndIf
+
+
+If  Penta_y >= ALTONOW  Then
+    Penta_y = ALTONOW
+EndIf
+ 
     x1=mousex:y1=mousey
     Print #1, "inicio=1 x1 y1 ", x1, y1
     x1old=x1 : y1old=y1     
@@ -1103,23 +1131,52 @@ EndIf
 End Sub
 
 ''========================= C U R S O R ============
-Sub cursor(c As cairo_t Ptr,ByRef n As Integer, ByRef nro As Integer, Roll As inst)
+Sub cursorSub(c As cairo_t Ptr,ByRef n As Integer, ByRef nro As Integer, Roll As inst)
 'trasponer=0 ' NO SEPORQUE MIERDA SE PONE EN 1
 ' n deberia ser posishow ,,,ES PASISHOW EN TODOS LOS LADOS QUE SE USA
  'print #1,"1-cursor "
   If estoyEnOctava= 90 Then
      Exit Sub
   EndIf 
+ On Local Error Goto fail
+Dim As Integer TRAMO1 , TRAMO2, ALTONOW
+
+
+TRAMO1=Penta_y + (notacur-1) * inc_Penta 
+TRAMO2=TRAMO1  +inc_Penta  
+
+ALTONOW = GetSystemMetrics(SM_CYSCREEN) -10
+If  Penta_y >= ALTONOW Or TRAMO1 >= ALTONOW Or TRAMO2 >= ALTONOW  Then
+    TRAMO1=penta_y
+    
+EndIf
+IF MOUSEY >= ALTONOW Then '''And mousey = -1 Then
+   MOUSEY = ALTONOW 
+    
+EndIf
+
+IF MOUSEY <= 1  Then '''mousey = -1 Then
+   MOUSEY = 1 
+    
+EndIf
 
 trasponer=0
  cairo_set_source_rgba c, 1, 1, 0.2, 1
- Dim Wc As Integer
+ Dim As Integer Wc 
+Dim recta As Single
 On Local Error GoTo errorhand 
 Dim As Integer posnarranca
 Dim  As Integer nroPartesNota,verticalEnOctavaVacia
     
  'If play=1 Or playb=1 Then
      wc=anchofig '31-01-2022 23-02 tapaba la figura
+     If anchofig > 0.19 Then
+        recta= 6 
+     EndIf  
+
+ octavaEdicion=estoyEnOctava ' modifico en cualquier octava   
+ '' si es la misma octava con X va agregando sin pulsar la duracion fr nuevo no borra la duracion
+ '' si se pasa a otra octava puede ser necesario pulsar otra duracion a veces no...¿? 
  'Else
  '    wc=inc_penta
  'EndIf 
@@ -1163,10 +1220,11 @@ Dim  As Integer nroPartesNota,verticalEnOctavaVacia
       curpos= Int((mousex - gap1)/anchofig) '27-07-2025
       notacur=nsE
     EndIf
-  cairo_move_to  (c, gap1 + (curpos)*anchofig, Penta_y + (notacur-1) * inc_Penta  )
-  cairo_rectangle(c, gap1 + (curpos)*anchofig, Penta_y + (notacur-1) * inc_Penta  ,wc*6 ,inc_Penta) '13-07-2021 inc_penta/2 por inc_penta
+
+  cairo_move_to  (c, gap1 + (curpos)*anchofig, TRAMO1   )
+  cairo_rectangle(c, gap1 + (curpos)*anchofig, TRAMO1  ,recta ,inc_Penta) '13-07-2021 inc_penta/2 por inc_penta
   cairo_move_to  (c, gap1 + (curpos)*anchofig , Penta_y  )
-  cairo_line_to  (c, gap1 + (curpos)*anchofig , Penta_y + (notacur-1) * inc_Penta  +inc_Penta )
+  cairo_line_to  (c, gap1 + (curpos)*anchofig , TRAMO2  )
  
  
   RollDur=Roll.trk(n + curpos,12 - notacur + (*po-1) * 13 ).dur
@@ -1192,7 +1250,7 @@ Dim  As Integer nroPartesNota,verticalEnOctavaVacia
    notaOld=notacur
   EndIf
   cairo_move_to  (c,gap1 + (curpos)*anchofig , Penta_y + (notaOld-1) * inc_Penta  )
-  cairo_rectangle(c,gap1 + (curpos)*anchofig , Penta_y + (notaOld-1) * inc_Penta  , wc/4,inc_Penta)
+  cairo_rectangle(c,gap1 + (curpos)*anchofig , Penta_y + (notaOld-1) * inc_Penta  , recta,inc_Penta)
 
  EndIf
  If COMEDIT=MODIFICACION_INSERCION Or COMEDIT=SOLO_MODIFICACION Then 'ctrl-m y ctrl-n
@@ -1202,7 +1260,7 @@ Dim  As Integer nroPartesNota,verticalEnOctavaVacia
        notaOld=nsE
      EndIf
   cairo_move_to  (c,gap1 + (curpos)*anchofig ,  Penta_y + (notaOld-1) * inc_Penta  )
-  cairo_rectangle(c,gap1 + (curpos)*anchofig, Penta_y + (notaOld-1) * inc_Penta  , wc,inc_Penta)
+  cairo_rectangle(c,gap1 + (curpos)*anchofig, Penta_y + (notaOld-1) * inc_Penta  , recta,inc_Penta)
 
  EndIf
 '-----------------------
@@ -1259,10 +1317,10 @@ trasponer=0
 '------------------------
      Print #1," DESPUES DE BUSCONOTA o BUSCODUR curpos notacur "; curpos, notacur
      borrar=0
-     cairo_move_to  (c, gap1 + (curpos)*anchofig, Penta_y + (notacur-1) * inc_Penta  )
-     cairo_rectangle(c, gap1 + (curpos)*anchofig, Penta_y + (notacur-1) * inc_Penta  ,wc*6 ,inc_Penta) '13-07-2021 inc_penta/2 por inc_penta
+     cairo_move_to  (c, gap1 + (curpos)*anchofig, TRAMO1  )
+     cairo_rectangle(c, gap1 + (curpos)*anchofig, TRAMO1  ,recta ,inc_Penta) '13-07-2021 inc_penta/2 por inc_penta
      cairo_move_to  (c, gap1 + (curpos)*anchofig , Penta_y  )
-     cairo_line_to  (c, gap1 + (curpos)*anchofig , Penta_y + (notacur-1) * inc_Penta  +inc_Penta )
+     cairo_line_to  (c, gap1 + (curpos)*anchofig , TRAMO2 )
      RollDur=Roll.trk(n + curpos,12 - notacur + (*po-1) * 13 ).dur
      RollNota=Roll.trk(n + curpos, 12 - notacur + (*po-1) * 13).nota
 '' para ver el estado del onoff en la posicion elegida notacur
@@ -1273,7 +1331,7 @@ trasponer=0
      notaold=notacur  ' harï¿½ falta ??? puede traer problemas,,,en cambiadur 
 
      cairo_move_to  (c,gap1 + (curpos)*anchofig ,  Penta_y + (notaOld-1) * inc_Penta  )
-     cairo_rectangle(c,gap1 + (curpos)*anchofig, Penta_y + (notaOld-1) * inc_Penta  , wc,inc_Penta)
+     cairo_rectangle(c,gap1 + (curpos)*anchofig, Penta_y + (notaOld-1) * inc_Penta  , recta,inc_Penta)
 '-----------------------
   Sleep 100
  ''' calcCompas(n) ''mayorDurEnUnaPosicion (n)
@@ -1320,10 +1378,10 @@ Print #1,"0000 ENTRA EN ESTA  ONOFF "; Roll.trk(n + curpos, (12-notacur +(estoyE
       
      Print #1," DESPUES BUCONOTA curpos notacur "; curpos, notacur
      cambiadur=0
-     cairo_move_to  (c, gap1 + (curpos)*anchofig, Penta_y + (notacur-1) * inc_Penta  )
-     cairo_rectangle(c, gap1 + (curpos)*anchofig, Penta_y + (notacur-1) * inc_Penta  ,wc*6 ,inc_Penta) '13-07-2021 inc_penta/2 por inc_penta
+     cairo_move_to  (c, gap1 + (curpos)*anchofig, TRAMO1  )
+     cairo_rectangle(c, gap1 + (curpos)*anchofig, Penta_y + (notacur-1) * inc_Penta  ,recta ,inc_Penta) '13-07-2021 inc_penta/2 por inc_penta
      cairo_move_to  (c, gap1 + (curpos)*anchofig , Penta_y  )
-     cairo_line_to  (c, gap1 + (curpos)*anchofig , Penta_y + (notacur-1) * inc_Penta  +inc_Penta )
+     cairo_line_to  (c, gap1 + (curpos)*anchofig , TRAMO2 )
      RollDur=Roll.trk(n + curpos,12 - notacur + (*po-1) * 13 ).dur
 
      If RollDur=182 Then
@@ -1338,7 +1396,7 @@ Print #1,"0000 ENTRA EN ESTA  ONOFF "; Roll.trk(n + curpos, (12-notacur +(estoyE
      notaold=notacur 
 
      cairo_move_to  (c,gap1 + (curpos)*anchofig ,  Penta_y + (notaOld-1) * inc_Penta  )
-     cairo_rectangle(c,gap1 + (curpos)*anchofig, Penta_y + (notaOld-1) * inc_Penta  , wc,inc_Penta)
+     cairo_rectangle(c,gap1 + (curpos)*anchofig, Penta_y + (notaOld-1) * inc_Penta  , recta,inc_Penta)
 
   EndIf  
 
@@ -1366,7 +1424,7 @@ Print #1,"0000 ENTRA EN ESTA  ONOFF "; Roll.trk(n + curpos, (12-notacur +(estoyE
 '-------------------------------
   notaold=notacur 
   cairo_move_to  (c,gap1 + (curpos)*anchofig ,  Penta_y + (notaOld-1) * inc_Penta  )
-  cairo_rectangle(c,gap1 + (curpos)*anchofig, Penta_y + (notaOld-1) * inc_Penta  , wc,inc_Penta)
+  cairo_rectangle(c,gap1 + (curpos)*anchofig, Penta_y + (notaOld-1) * inc_Penta  , recta,inc_Penta)
 '-------------------------------
 ' DEBO RECREAR TODO LO DE NUCLEO ACA PARA TICKS 
   Dim posn1 As Integer
@@ -1899,6 +1957,22 @@ If er1 > 0 Then
  Print #1, "ubound 2 de Roll.trk ", UBound(Roll.trk, 2)
 EndIf
 
+Exit Sub
+
+fail:
+     
+  FILEFLUSH(-1)
+  Dim errmsg As String
+  er1 = Err()
+  If  er1 > 0 Then
+      Print #1,"-----------------err CURSOR-----------------"
+      errmsg = "CURSOR FAIL Error " & Err & _
+      " in function " & *Erfn & _
+      " on line " & Erl & " " & ProgError(er1)
+      Print #1, errmsg
+   Print #1, "Penta_y "; Penta_y; " mousey "; mousey
+  End If
+  FileFlush (-1)
  
  
 End Sub
@@ -4008,13 +4082,13 @@ If parametros=0  Then ' PARA LECTURA
    " RollDur :"+ Str(RollDur) + " Rollnota:" + Str(RollNota) + _ 
    " Copia:" + Str(veocopi) +" Col:" +Str(indicePos) + " DUR:"+ Str(Dur) + _ 
    " Nota:"+ Str(nota) + " ONOFF:" + Str(onoff) + " ACOR:" + Str(acordeNro) + _
-   " Mx:" + Str(mousex) + " My:" + Str(mousey)
+   " Mx:" + Str(mousex) 
 EndIf
 If parametros=1 Then
    t = "      EDIT" + " " + " Curpos:" +Str(curpos) + _
    " RollDur :"+ Str(RollDur) + " Rollnota:" + Str(RollNota) + _ 
    " modifmouse:" + Str(modifmouse) + " usamousey:" + Str(usamousey) + " usamousex:"+ Str(usamousex) + _ 
-   " Mx:" + Str(mousex) + " My:" + Str(mousey) + " anchofig:" + Str(anchofig) + " PPQN:" + Str(PPQN)
+   " Mx:" + Str(mousex) + " My:" + Str(mousey) + " anchofig:" + Str(anchofig) + " PPQN:" + Str(PPQN) + " My:" + Str(mousey)
 
 EndIf
 If parametros=2 Then

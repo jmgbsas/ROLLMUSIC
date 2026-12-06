@@ -1,6 +1,6 @@
 ''ROLLCONTROLDEC CAMBIAMOS DE NOMBRE A ROLLGLOBALDEC
 ' ESTAN EN LOS DOS MODULOS
-dim Shared As String ROLLDIR
+Dim Shared As String ROLLDIR
 Dim  As Integer lp=InStrRev(Command(0),"\")
 ROLLDIR =Mid(Command(0),1,lp) ' tiene la barra ES DONDE ESTA ROLLMUSIC.EXE
 
@@ -993,7 +993,7 @@ Declare Sub llenar4567tillo (ByVal j1 As Integer, ByVal delta As float)
 reDim Tracknuevo  (1 To 1,1 To lim3) As poli ' tracks para COMPRIMIR
 COMMON SHARED As Integer LLAMA_BARREPENTA
 LLAMA_BARREPENTA=0
-Common Shared As Integer INICIO_BARRIDO,SALTOS_BARRIDO
+Common Shared As Integer INICIO_BARRIDO, SALTOS_BARRIDO
 SALTOS_BARRIDO=70
 INICIO_BARRIDO=0
 Declare Sub arrancarpantalla()

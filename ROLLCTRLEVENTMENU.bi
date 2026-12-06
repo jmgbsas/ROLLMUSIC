@@ -1412,7 +1412,11 @@ Dim As float factor=PPQN/ppqnviejo
 Print #1,"FACTOR  ", factor
 If factor <> 1 And ROLLCARGADO= TRUE Then
    Print #1,"ENTRA A COMPRIMIR EXPANDIR "
-   ReDim TrackNuevo(1 To pmTk(ntk).MaxPos* factor, 1 To lim3) As poli
+   If factor > 1 Then 
+      ReDim TrackNuevo(1 To pmTk(ntk).MaxPos* factor, 1 To lim3) As poli
+   Else '' queda igual
+      ReDim TrackNuevo(1 To pmTk(ntk).MaxPos, 1 To lim3) As poli
+   EndIf 
    Dim As Integer MaxPosnuevo=0   ''' salida
    detenerpantalla()   
 
@@ -1421,7 +1425,9 @@ If factor <> 1 And ROLLCARGADO= TRUE Then
 
 '' copiar TrackNuevo en el Track(0) o ntk
    Print #1,"MaxPosnuevo ";MaxPosnuevo
-   
+   If Maxposnuevo = -1 Then
+      Exit Select
+   EndIf
 
 '' TrackaRoll
 pmTk(ntk).MaxPos=MaxPosnuevo
@@ -1429,6 +1435,16 @@ MaxPos=MaxPosnuevo
    TrackaRoll (Track(), ntk , Roll, "nada")
 Print #1,"SALE trackaroll FIN  COMPRIMIR EXPANDIR "
    arrancarpantalla()
+   If factor < 1 Then '' adaptamos la secuencia al ancho de pantalla
+'' es el CTRL-home
+      anchofig =ANCHO/MaxPos
+      NroCol =  (MaxPos / anchofig ) + 4
+      ANCHO3div4 = ANCHO * 3/4
+      gap1= anchofig*6  ''' porque tanto??
+      gap2= (914 * gap1) /1000 ' 74 default
+      gap3= (519 * gap1) /1000 ' 42 default
+
+   EndIf
 EndIf
  '--------------------------------------------------------------
 Case 1131

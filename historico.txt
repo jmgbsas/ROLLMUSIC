@@ -1,3 +1,8 @@
+ 0.451 FIX ENTRADA NOTAS NO SE VEIA LAS NOTAS MIENTRAS SE ENTRABAN"
+ 0.450 FIX CANCELACION EN CTRL-M PASANDO MOUSE POR DEBAJO O ENCIMA DEL GRAFICO EJE Y", OTROS
+           DEFECTOS..
+ 0.449 colores para leer facil las notas, aviso de No conversion de PPQN "
+--------------------------------------------------------------------
 fix 0.448   Probando la version 0.448 el mejor salto de pantalla en mi ordenador son 50 en vez de 70, el pico maximo de
    CPU y minimo se acercan y no pasa de 15% cargado sin play y con El grafico levantado. 
    ( 4 nucleos y 8 Gigas de memoria).fix Error al inicio daba 6 gigas de memoria por cantticks excesivo con 480 PPQN

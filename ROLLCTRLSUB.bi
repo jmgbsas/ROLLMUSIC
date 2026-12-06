@@ -3892,6 +3892,11 @@ For x1 = 1 To Maxpos
             Print #1,"X2 ";X2
             MaxPosCMP=x2
             TrackCmp(x2,y1)=Track(ntk).trk(x1,y1) 
+            If x2 > 3*PPQN Then
+               MESSBOX("AVISO ","NO SE PUEDE COMPRIMIR MAS, LA ESCALA SE REDUJO PERO LOS DATOS NO, INTENTE HACERLO EN UN SOLO PASO EJ 480->24, NO EN DOS PASOS 480->48->24 ")
+               Maxposnuevo=-1
+               Exit Sub 
+            EndIf 
           EndIf
         EndIf    
      EndIf 
