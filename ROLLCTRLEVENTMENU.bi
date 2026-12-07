@@ -1238,12 +1238,11 @@ Case 1107 ' <======== usamos sostenidos o bemoles ???
           SetForegroundWindow(hwnd)
      End If
      '-----------------------------------------------------------------------
-Case 11088 ' SIN ALTERACIONES
-     alteracion=""  
+Case 11088 ' ajusta SIN ALTERACIONES 
      SetStateMenu(hmessages,1108,0)
      SetStateMenu(hmessages,1109,0)
      SetStateMenu(hmessages,11088,3)
-
+     alteracion=""
 Case 1108 '<======= alteraciones sotenidos 
      pasozona1=0
      alteracion="sos" ' grabado en grabaLim(1,1).pan  = CUByte(3)

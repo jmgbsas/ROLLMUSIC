@@ -718,5 +718,6 @@ If instancia < ARG3_TITU And ubirtk=0 And ubiroll=0 And menuabierto=0 Then ' rol
      ''SetStateMenu(hmessages,1007,1) ' por ahopra no funciona bien requiere mucho trabajpo
      SetStateMenu(hmessages,1007,0) ' TEST
      SetStateMenu(hmessages,1216,1) 
+     SetStateMenu(hmessages,11088,3)
 End If
 FINALGUI:

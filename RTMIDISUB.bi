@@ -1241,7 +1241,7 @@ ntkp=1
 						NroEventoPista(1)= NroEventoPista(1) +1
 						NroEvento=NroEventoPista(1)
 						''Print #1,"noteon CUByte(Notapiano),vel,canal,portsal  ";CUByte(Notapiano),vel,canal,portsal
-						noteon CUByte(Notapiano),vel,canal,portsal,1,NroEvento
+				Var JJJ=		ThreadCall noteon (CUByte(Notapiano),vel,canal,portsal,1,NroEvento)
                   ''    Print #1, " ON posicion ";jply;"  vel  ";vel; " dur "; Roll.trk(jply, i1).dur; "comp.nro ";compas(jply).nro
 						'''''''''CONTROL METRONOMO SOLO debe DISPARAR UNA VEZ si ya disparo antes por otra osa no lo hara
 						'    If metronomoPistas_si=3 And disparo=0 Then
@@ -1256,10 +1256,11 @@ ntkp=1
 						
 					End If
 					If Roll.trk(jply, i1).onoff= 1 Then
+
 						NroEventoPista(1)= NroEventoPista(1) +1
 						NroEvento=NroEventoPista(1)
 						'''Print #1,"noteoff CUByte(Notapiano),canal,portsal,1 "; CUByte(Notapiano),canal,portsal
-						noteoff CUByte(Notapiano),vel/2,canal,portsal,1,NroEvento
+				Var KKK=	THREADCALL noteoff (CUByte(Notapiano),vel/2,canal,portsal,1,NroEvento)
                       '''Print #1, " Off posicion ";jply;"  vel  ";vel/2
 					End If
 					

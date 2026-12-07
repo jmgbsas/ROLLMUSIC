@@ -181,7 +181,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
      For semitono = 0 To 11
           
 ' 24-08-2026 hacemos movible la guia de notas derecha izquierda pulsango flechas y may H o may G           
-          If notaGuia=0 Then '5 feb 2025
+          If notaGuia=0 Then '5 feb 2025 PONE GRIS
                font= font - 2 ' achicamos notas guias
                cairo_set_font_size (c, font)
                cairo_set_source_rgba(c, 1, 1, 1, 0.8) '' siempre APAGADAS blancas
@@ -213,7 +213,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
                cairo_set_font_size (c, font)
                
           End If
-          If PerGuia=1 Then '' percusion 
+          If PerGuia=1 Then '' percusion PONE BLANCO
                cairo_set_source_rgba(c, 1, 1, 1, 1) ''siempre blancas
                t=""
                vg=(semitono + 35 + 12 * (*po-3) )
@@ -231,7 +231,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
                font= font + 2  'vuelve al valor anterior...
                cairo_set_font_size (c, font)
           End If
-          If COMEDIT = LECTURA   Then 
+          If COMEDIT = LECTURA   Then ''hacer una subrutina de esto 
                   If  semitono=0 Then
                       cairo_set_source_rgba(c, 0, 0.89, 1, 1)
                   EndIf
@@ -257,7 +257,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
           ' ||||||||=============== FOR TICKS ========================>>>>>>>>>>>>>>>>
           For n = posishow To posishow + NroCol
                
-               If posishow + NroCol > CantTicks Then
+               If posishow + NroCol > CantTicks Then '' EVITA CRASH
                     Exit For
                End If
                ' =======> deteccion escalas auxiliares y acordes
@@ -375,43 +375,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
                     If Roll.trk (n,11- semitono  + (*po -1) * 13 ).nota > 0  Or Roll.trk (n,11- semitono +  (*po -1) * 13 ).dur > 0 Or Roll.trk (n,11- semitono +  (*po -1) * 13 ).onoff > 0 Then
                          ' print #1,"lugar ",11
                          '  10-04-2022 verificar si esto sigue funcionando ÇÇÇÇ colocar esapcios
-                         If COMEDIT<>LECTURA Then
-                              If COMEDIT=ENTRADA_NOTAS Then   ' edicion manual
-                                   If espacio = (semitono +1) Then
-                                        Roll.trk (n, 11-semitono + (hasta -nro) * 13 ).dur = 0
-                                        Roll.trk (n, 11-semitono + (hasta -nro) * 13 ).nota = 181
-                                        Roll.trk (n, 11-semitono + (hasta -nro) * 13 ).onoff = 0
-                                        If fijarEspacio=0 Then
-                                             espacio=0
-                                        End If
-                                   End If
-                              End If
-                              ' un buen forma de borrar facil y rpido seria usando
-                              ' ((n - inicioDeLectura)=curpos) y moviendoelcursor derecha izquierda
-                              ' en ctrl-m borra todo de una!! implementarlo...
-                              If COMEDIT=SOLO_MODIFICACION  Or COMEDIT=MODIFICACION_INSERCION Then  ' ctrl m
-                                   If (espacio =semitono +1  ) And ((n - inicioDeLectura)=curpos)  Then 'semitono +1
-                                        Roll.trk (n,11-semitono + (*po-1) * 13 ).dur = 0
-                                        Roll.trk (n,11-semitono + (*po-1) * 13 ).nota = 181
-                                        Roll.trk (n,11-semitono + (*po-1) * 13 ).onoff = 0
-                                        If fijarEspacio=0 Then
-                                             espacio=0
-                                        End If
-                                   End If
-                              End If
-                              
-                              ' BORRADO LIBRE NO MARCA SOLO BLANCO habilita para usar nota=0  ,,,???
-                              If (COMEDIT=SOLO_MODIFICACION Or COMEDIT=MODIFICACION_INSERCION)  And Borrar=1 Then
-                                   If ((n - inicioDeLectura)=curpos)  Then
-                                        Roll.trk (n,11-semitono + (*po) * 13 ).dur = 0
-                                        Roll.trk (n,11-semitono + (*po) * 13 ).nota = 181
-                                        Roll.trk (n,11- semitono + (*po) * 13 ).onoff = 0
-                                        If fijarEspacio=0 Then
-                                             Borrar=0
-                                        End If
-                                   End If
-                              End If
-                         End If
                          ' FIGURA ESCRITURA DE NOTAS, CAIRO SE MUEVE EN X CON ic...  anchofig*2 domingo
                          ' y solo pinta cada loop de izq a derecha partiendo siempre de 1
                          '-------------------------------------------------------------------
@@ -428,6 +391,19 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
                          ''''-------------------------------------------------------------------
                          ''''-------------------------------------------------------------------
                          If (indf >= 1 And indf <= 185) Or (indf>=190 And indf <= 225) Then ' OLD REPUESTO12-03-2025 185=N roll sin duraciones
+                             If playb=NO Or play=NO Then 
+                                 cairo_set_source_rgba(c, 1,1, 1, 1) ' blanco para las notas
+                             EndIf
+                         ' ////////dar color al font en una determinada posicion durante el play
+
+                            If n<=jply + 6 And n<=jply - 6 And Parar_De_Dibujar=NO And indf <> 181 Then
+                                If playb=SI Or play=SI Then 
+                                   cairo_set_source_rgba(c,1,0,1,1) 'me4dio violeta
+                                EndIf
+                            End If
+                            t= figura(indf)
+                            cairo_show_text(c, t)
+ 
                          Else
                               indf=181
                          EndIf ' t no puede quedar en un scope dsitinto se hace shared
@@ -470,7 +446,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
           EndIf
 
 '--------------                              
-                              t= figura(indf)
                               End If
                               If superposicion=SI And n <= pmTk(3).MaxPos Then
                                    If indfaux = 181 Then
@@ -481,14 +456,6 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
                               End If
                          End If
                          
-                         ' ////////dar color al font en una determinada posicion durante el play
-                         If n<=jply + 6 And n<=jply - 6 And Parar_De_Dibujar=NO Then
-
-                              cairo_set_source_rgba(c,1,0,1,1) 'me4dio violeta
-                         End If
-                         If indf <> 181 Then ' esto acelera un monton 181 es vacio espacio no hay nada para mostrar
-                              cairo_show_text(c, t)
-                         End If
                          If superposicion=SI And n <= pmTk(3).MaxPos Then
                               If indfaux <> 181 Then ' esto acelera un monton 181 es vacio espacio no hay nada para mostrar
                                    cairo_set_source_rgba(c,0,1,1,1) 'me4dio violeta
@@ -510,7 +477,7 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
                               End If
                               
                               '''''cursor(c,n,nro,Roll) ' crea una cinta lo sacopaor ahora
-                              cairo_set_source_rgba(c, 1, 1, 1, 1)
+                              '''puede ser eso? kuku cairo_set_source_rgba(c, 1, 1, 1, 1)
                          End If
                          
                          ' jmg 11-05-2021 1839 end
@@ -643,6 +610,46 @@ Sub creaPenta (c As cairo_t Ptr, Roll as inst , llave As UByte )
                     
                End If
                'con ic * 40 es + 32 osea ic * 40 + 32
+'''ESTO NO SE SI SIRVE PROBARLO PODRIAMOS COMENTARLO POR AHORA ??
+/'
+                         If COMEDIT<>LECTURA Then
+                              If COMEDIT=ENTRADA_NOTAS Then   ' edicion manual
+                                   If espacio = (semitono +1) Then
+                                        Roll.trk (n, 11-semitono + (hasta -nro) * 13 ).dur = 0
+                                        Roll.trk (n, 11-semitono + (hasta -nro) * 13 ).nota = 181
+                                        Roll.trk (n, 11-semitono + (hasta -nro) * 13 ).onoff = 0
+                                        If fijarEspacio=0 Then
+                                             espacio=0
+                                        End If
+                                   End If
+                              End If
+                              ' un buen forma de borrar facil y rpido seria usando
+                              ' ((n - inicioDeLectura)=curpos) y moviendoelcursor derecha izquierda
+                              ' en ctrl-m borra todo de una!! implementarlo...
+                              If COMEDIT=SOLO_MODIFICACION  Or COMEDIT=MODIFICACION_INSERCION Then  ' ctrl m
+                                   If (espacio =semitono +1  ) And ((n - inicioDeLectura)=curpos)  Then 'semitono +1
+                                        Roll.trk (n,11-semitono + (*po-1) * 13 ).dur = 0
+                                        Roll.trk (n,11-semitono + (*po-1) * 13 ).nota = 181
+                                        Roll.trk (n,11-semitono + (*po-1) * 13 ).onoff = 0
+                                        If fijarEspacio=0 Then
+                                             espacio=0
+                                        End If
+                                   End If
+                              End If
+                              
+                              ' BORRADO LIBRE NO MARCA SOLO BLANCO habilita para usar nota=0  ,,,???
+                              If (COMEDIT=SOLO_MODIFICACION Or COMEDIT=MODIFICACION_INSERCION)  And Borrar=1 Then
+                                   If ((n - inicioDeLectura)=curpos)  Then
+                                        Roll.trk (n,11-semitono + (*po) * 13 ).dur = 0
+                                        Roll.trk (n,11-semitono + (*po) * 13 ).nota = 181
+                                        Roll.trk (n,11- semitono + (*po) * 13 ).onoff = 0
+                                        If fijarEspacio=0 Then
+                                             Borrar=0
+                                        End If
+                                   End If
+                              End If
+                         End If
+'/
           cairo_stroke(c)     
           Next n
           
