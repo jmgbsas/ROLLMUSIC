@@ -1819,7 +1819,7 @@ End Sub
 
 Sub BuscoFinalNota   (Roll As inst, hastat as Integer, jpt As Integer, i1 As Integer, ByRef jpt3 As Integer,  dura As Integer, funcion As string)
      
-     Print #1, "===>>  entro a BuscoFinalNota "
+     Print #1, "===>>  entro a BuscoFinalNota CON intervalo "
      Print #1,"-------------------------------------------------------"
      
      Dim As Integer kx
@@ -1877,7 +1877,32 @@ Sub BuscoFinalNota   (Roll As inst, hastat as Integer, jpt As Integer, i1 As Int
      
      
 End Sub
+'----------**************--------PARA EJECS---SIN INTERVALOS BUSQUEDA PLANA
+Sub BuscoFinalNotaEJECS   (Track() As sec, hastat as Integer, jon As Integer, i1 As Integer, ByRef joff As Integer)
+     
+     Print #1, "===>>  entro a BuscoFinalNota EJECS, lo mas sencillo busca en linea recta el primer off1"
+     Print #1,"-------------------------------------------------------"
+     
+     Dim As Integer kx
+     Print #1,"Entra Busco OFF del ON recibido,, hastat ,jpt,  i1 ",hastat, jon, i1
+     ' el on esta en jpt es dato
+     ' encontrar el off hacia derecha y nada mas
+     ' i1 entrada de la posicion vertical eje y fija
+          Print #1, "desde el on "; jon+1 ;"  hastat final maxpos "; hastat
 
+          For kx =jon+1 To hastat 
+            If Track(ntk).trk(kx,i1).onoff = 1 Then '''And Roll.trk (kx,i1).dur > 0 Then
+               Print #1,"//encontro un OFF// joff i1  ";kx,i1
+               joff=kx
+               Exit For   
+            End If
+          Next kx
+  
+     
+End Sub
+
+
+'-------------*******************
 Sub BuscoFinalNotaOLD   (Roll As inst, hastat As Integer, jpt As Integer, i1 As Integer, ByRef jpt3 As Integer,  dura As Integer) '', funcion As string)
      '' PUSE LAS CONDICIONES ANTERIORES Y NO SE CORRIGIO EL ALT-O TRASPONER
      ' LA VERSION 0.35101 ANDA BIEN LA TRASPOSICION CON ALT_O
@@ -3578,11 +3603,19 @@ End Sub
 
 '---------------
 Function mycallback ( ByVal deltatimeBACK As Double, ByVal vec As UByte Ptr, ByVal leng As UInteger<64>, ByVal otro As Any Ptr ) As RtMidiCCallback
+''ESTA GRABACION SOPORTA HASTA 480 BPM DE PARA LA 3ERA PARTE DE UN TRESILLO DE SEMIFUSA!!
      ' en otro podre poner un ptr a Toca...
      ''Print #1,"entra a mycallback "
  ''' Dim As UByte canalext  
 '' canalext=dato1 - 144   
-'' canalext=dato1-128  
+'' canalext=dato1-128
+'' usamos 5mseg  
+'' esos 5mseg seria la mitad de la figura mas chica y a 240 bpm semi garrapatea  que no se usa por
+'' ende podemos decir que esta grabacion soporta semifusa hasta 480 bpm
+''-> 10 mseg son la mas chica a 60 bpm un tresillo de semi garrapatea , a 240 la mas chica seria 2.5 mseg
+'' pero el tresillo semifusa a 60bpm es 0.041666 (reldur) 41 mseg, o sea a 240 bpm
+'' el tresillo de semifusa sera 10 mseg, al doble 480 sera de 5 mseg,,
+'' conclusion 5 mseg son la 3era parte de un tresillo de semifusa a 480 bpm!!  
 
      Dim As UByte Ptr memoria = vec
      dato1=*memoria: memoria += 1
@@ -3786,7 +3819,10 @@ Dim As Double vel_filtrada = 127-dato3old
                
                ' aca vamos a marcar los compases para controlar el numero de ellos las repeticiones
                ' las grabaciones encima o reemplazando datos y la creacion  de patrones,
-               If deltatimeBACK > 0.005  Then '   5mseg  
+'EL TIEMPO MAS CHICO PRACTICO SERIA SEMIFUSA EN UN TIEMPO MUY RAPIDO 400 BPM POR EJEMPLO 
+' LA NEGRA DURA 60 SEG/400 = 0,15 SEG. SEMIFUSA = 0,15 /16=0,009375 9 mseg o sea 5 mseg seria mas del doble
+'' en bpm 750
+               If deltatimeBACK > 0.005  Then '   5mseg  equivaldria a semifusa a 750 bpm
                     CargaIn( jgrb).partes=partes ' o nro Ticks ENTRE EVENTOS, convierto deltatime en tickschico
                     tocaparam(ntoca).maxpos=tocaparam(ntoca).maxpos + partes
                     pmEj(ntoca).MaxPos=tocaparam(ntoca).maxpos

@@ -3636,7 +3636,7 @@ If instancia = ARG0_EN_LINEA   Then
 End If
 
 Exit Sub
-
+fileflush(-1)
 saledeaca:
  Dim errmsg As String
 If  Err > 0 Then

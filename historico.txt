@@ -1,3 +1,6 @@
+0.452 una ejec convertida a Roll con N, se puede cambiar el PPQN tambien.  EL PPQN se puede agrandar o achicar en 
+  estos Roll desde ejecs
+------------------------------------------------------------------------
  0.451 FIX ENTRADA NOTAS NO SE VEIA LAS NOTAS MIENTRAS SE ENTRABAN"
  0.450 FIX CANCELACION EN CTRL-M PASANDO MOUSE POR DEBAJO O ENCIMA DEL GRAFICO EJE Y", OTROS
            DEFECTOS..

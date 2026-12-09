@@ -105,7 +105,9 @@ On Error Goto errorhandler
 ' da numeros http://midi.teragonaudio.com/tutr/bank.htm
 'http://midi.teragonaudio.com/progs/software.htm
 ' --------------------------------------------
-nroversion="0.451 ENTRADA NOTAS NO SE VEIA LAS NOTAS MIENTRAS SE ENTRABAN"
+nroversion="0.452 una ejec convertida a Roll con N, se puede cambiar el PPQN tambien"
+'' fix PPQN se puede agrandar o achicar en estos ejecs
+'' 0.451 ENTRADA NOTAS NO SE VEIA LAS NOTAS MIENTRAS SE ENTRABAN"
 '' 0.450 FIX CANCELACION EN CTRL-M PASANDO MOUSE POR DEBAJO O ENCIMA DEL GRAFICO EJE Y"
 '' 0.449 colores para leer facil las notas, aviso de No conversion de PPQN "
 '' 0.448 cambiar de PPQN en forma transparente lso vectores Track y Roll el play debe andar a la misma velocidad, SALTOS DE PANTALLA"

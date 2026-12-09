@@ -1403,14 +1403,18 @@ EndIf
 
 threadppqn=threadCall EntrarTeclado() '' ok
 ThreadWait threadppqn
-mensajeEstado="CantTicks=CantMin*PPQN*tiempoPatron " & Str(CantTicks) & ". Negra=" & Str(PPQN) & " ticks  tiempoPatron= " & Str(tiempoPatron) & " Cant minutos = " & Str(CantMin)+ " A MAYOR PPQN MAS PRESICION MAS CONSUMO DE MEORIA EN ROLLMUSIC" 
+mensajeEstado="CantTicks=CantMin*PPQN*tiempoPatron " & Str(CantTicks) & ". Negra=" & Str(PPQN) & " ticks  tiempoPatron= " & Str(tiempoPatron) & " Cant minutos = " & Str(CantMin)+ " A MAYOR PPQN MAS PRESICION MAS CONSUMO DE MEORIA EN ROLLMUSIC"
+ 
 Print #1,"NUEVO PPQN ";PPQN
 LlenarDurXTick()
 GuardarTablaPPQN(PPQN)
+fileflush(-1)
 Dim As float factor=PPQN/ppqnviejo
+Dim As Integer tipoderoll '' de ejecuciones (1) o manual (0)
 Print #1,"FACTOR  ", factor
 If factor <> 1 And ROLLCARGADO= TRUE Then
    Print #1,"ENTRA A COMPRIMIR EXPANDIR "
+fileflush(-1)
    If factor > 1 Then 
       ReDim TrackNuevo(1 To pmTk(ntk).MaxPos* factor, 1 To lim3) As poli
    Else '' queda igual
@@ -1419,29 +1423,49 @@ If factor <> 1 And ROLLCARGADO= TRUE Then
    Dim As Integer MaxPosnuevo=0   ''' salida
    detenerpantalla()   
 
-   threadcmptrk = THREADCALL ComprimirExpandirTrack (ppqnviejo, PPQN, MaxPosnuevo )
+   threadcmptrk = THREADCALL ComprimirExpandirTrack (ppqnviejo, PPQN, MaxPosnuevo, tipoderoll )
    threadwait threadcmptrk
-
-'' copiar TrackNuevo en el Track(0) o ntk
-   Print #1,"MaxPosnuevo ";MaxPosnuevo
-   If Maxposnuevo = -1 Then
-      Exit Select
+fileflush(-1)
+   If tipoderoll=0  Then '''manual conduraciones de notas
+   Else
+Print #1,"LLAMA A COMPRIMIR EXPANDIR DE EJECS"
+fileflush(-1)
+      ComprimirExpandirTrackEjec (ppqnviejo, PPQN, MaxPosnuevo )      
    EndIf
-
+'' copiar TrackNuevo en el Track(0) o ntk
+     Print #1,"MaxPosnuevo ";MaxPosnuevo
+     If Maxposnuevo = -1 Then
+        Exit Select
+     EndIf
+fileflush(-1)
 '' TrackaRoll
 pmTk(ntk).MaxPos=MaxPosnuevo
 MaxPos=MaxPosnuevo
    TrackaRoll (Track(), ntk , Roll, "nada")
 Print #1,"SALE trackaroll FIN  COMPRIMIR EXPANDIR "
+fileflush(-1)
    arrancarpantalla()
-   If factor < 1 Then '' adaptamos la secuencia al ancho de pantalla
+   If tipoderoll =0 Then '' adaptamos la secuencia al ancho de pantalla
 '' es el CTRL-home
+Print #1,"ADAPTANDO ANCHO PANTALLA" 
       anchofig =ANCHO/MaxPos
       NroCol =  (MaxPos / anchofig ) + 4
       ANCHO3div4 = ANCHO * 3/4
       gap1= anchofig*6  ''' porque tanto??
       gap2= (914 * gap1) /1000 ' 74 default
       gap3= (519 * gap1) /1000 ' 42 default
+   Else
+      anchofig=anchofig + anchofig/10
+      gap1= anchofig * 6 ' era porque tanto 20 '81 default
+      gap1=gap1 - 1
+      gap2= (914 * gap1) /1000 ' 74 default
+      gap3= (519 * gap1) /1000 ' 42 default
+                             
+      NroCol =  (ANCHO / anchofig ) + 4
+                              
+      lockfont=1
+      nanchofig=anchofig
+     ANCHO3div4 = ANCHO *3 / 4
 
    EndIf
 EndIf

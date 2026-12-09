@@ -2009,7 +2009,13 @@ Sub CTRL1207(pis As Integer )
      Dim As Integer c144,c128, ultimoOn,ultimoOff
      Dim As Integer i1,i2,i3,j1,on1, off1,cuentatick,maxposTrack, n1,n1old
      ''' KOKITO  esto hay que cambiar debe tomar el tick del archivo o del usuario
-     Dim As Double  Tick5mseg = 0.005208325 'seg 5 miliseg.. para I=240
+     Dim As Double  Tick5mseg = 0.005208325 'seg 5 miliseg.. para I=240 o seria una semifusa a 750 bpm
+'' esos 5mseg seria la mitad de la figura mas chica y a 240 bpm semi garrapatea  que no se usa por
+'' ende podemos decir que esta grabacion soporta semifusa hasta bpm
+'' 10 mseg son la mas chica a 60 bpm un tresillo de semi garrapatea , a 240 la mas chica seria 2.5 mseg
+'' pero el tresillo semifusa a 60bpm es 0.041666 41 mseg, o sea a 240
+'' el tresillo de semifusa sera 10 mseg, al doble 480 sea de 5 mseg,,
+'' conclusion 5 mseg son la 3era parte de un tresillo de semifusa a 480 bpm!!  
      Dim As UByte   dato1,dato2, dato3
      Dim As Double  mitimer=0,deltatime=0
      Dim As UByte   monitornota
@@ -3857,7 +3863,7 @@ Sub GrabaEventosMidiDirecto (f As integer)
      ' ================================FIN MIDI EVENTOSL <<=================
 End Sub
 
-Sub ComprimirExpandirTrack (ppqnviejo As Integer, ppqnnuevo As Integer, ByRef Maxposnuevo As integer )
+Sub ComprimirExpandirTrack (ppqnviejo As Integer, ppqnnuevo As Integer, ByRef Maxposnuevo As Integer, ByRef tipoderoll As integer )
 
 Dim As Integer MaxposCMP = Maxpos ''no puedo dividir por ppqn porque las notas duran distinto
 Dim As Integer x1,y1, x2,y2,x2off1
@@ -3876,6 +3882,13 @@ For x1 = 1 To Maxpos
   For y1= 1 To lim3
      'copiapos los on off 
      If Track(ntk).trk(x1,y1).nota > 0 And Track(ntk).trk(x1,y1).dur > 0 And Track(ntk).trk(x1,y1).onoff =2 Then
+        If Track(ntk).trk(x1,y1).dur = 185 Then ''es una ejecucion tiene N
+           tipoderoll=1
+Print #1,"SALIMOS ES UN EJEC"
+           Exit Sub  
+        Else
+           tipoderoll=0 
+        EndIf                         
         x2=x2+1  
         comienzosecuencia=1        
         Trackcmp(x2,y1)=Track(ntk).trk(x1,y1)
@@ -3904,7 +3917,8 @@ For x1 = 1 To Maxpos
  'copiamos final de secuencia
 
 Next x1
-   Print #1,"MaxPosCMP con los on ";MaxPosCMP
+
+Print #1,"MaxPosCMP con los on ";MaxPosCMP
 
 MaxPosNuevo=0 '''borramos para calcular la real de los eventos aunque se uso para dimensionar
 ' listo vector comprimido ahora debo expandirlo agregando 183 > al 
@@ -3955,15 +3969,6 @@ Print #1,"x2off1, DurXTick(TrackCMP(x1,y1).dur) ";x2off1, DurXTick(TrackCMP(x1,y
         Tracknuevo(x2,y1).pb  =0 
         Tracknuevo(x2,y1).patch =0
         Tracknuevo(x2,y1).onoff=0
-       'Else
-       ' x2=x2+1
-       ' Tracknuevo(x2,y1).nota=181 
-       ' Tracknuevo(x2,y1).dur =0 
-       ' Tracknuevo(x2,y1).vol =0 
-       ' Tracknuevo(x2,y1).pan =0 
-       ' Tracknuevo(x2,y1).pb  =0 
-       ' Tracknuevo(x2,y1).patch =0
-       ' Tracknuevo(x2,y1).onoff=0
        EndIf
       EndIf
       MaxPosnuevo=x2
@@ -3972,13 +3977,196 @@ Print #1,"x2off1, DurXTick(TrackCMP(x1,y1).dur) ";x2off1, DurXTick(TrackCMP(x1,y
 
  
 Next x1
+MaxPosnuevo=x2
+MaxPos=x2
+pmTk(ntk).MaxPos=x2
+
 ''copiar TrackNuevo en Track
 copiaTrackPoliaTrackSec(TrackNuevo() ,ntk, MaxPosnuevo )
 
 
 End Sub
+'-----*************---------------
+Sub ComprimirExpandirTrackEjec (ppqnviejo As Integer, ppqnnuevo As Integer, ByRef Maxposnuevo As Integer )
+
+On Local Error Goto fail
+
+Dim As Integer x1,y1, x2,y2,x2off1, finalsec
+Dim comienzosecuencia As Integer
+Dim As single factor=ppqnnuevo/ppqnviejo ' redondeado a entero
+Print #1,"factor en comprimirExpandirTrackEjec ";factor
+Print #1,"MaxPos de entrada debe ser mayor si comprimimos de 192 a96 por ej";MaxPos
+If factor > 1 Then
+   MaxPosnuevo=MaxPos * factor * 3 '' estimado
+Else
+   MaxPosnuevo=MaxPos 
+EndIf
+
+Print #1,"MaxPosnuevo definimos TrackNuevo con MAx ";MaxPosnuevo  
+ReDim Tracknuevo  (1 To MaxPosnuevo,1 To lim3) As poli ' tracks para COMPRIMIR
 
 
+x2=0
+
+''no hay necesidad de crear un comprimido porque la duracion no me da donde
+'' esta el off1 , solo hay que nuscar el off1 en linea recta hacia la derecha
+'' BuscarFinalNota
+Dim As Integer ultimoY1off1,ultimoX2off1, ultimoY1on2
+  
+
+Print #1,"ANTES DEL FOR"
+FILEFLUSH(-1)
+For x1 = 1 To Maxpos  
+
+  For y1= 1 To lim3
+     'copiapos los on off 
+     If Track(ntk).trk(x1,y1).nota > 0 And Track(ntk).trk(x1,y1).dur =185 And Track(ntk).trk(x1,y1).onoff =2 Then
+        x2=x1*factor
+          If x2=0 Then x2=1 EndIf
+
+          If comienzosecuencia=0 And x1 >= 1 Then ' copiamos un inicio vacio si lo hay
+             comienzosecuencia=1
+            If x1=1 Then
+               x2=1
+            Else  
+               X2=X1*factor
+               If x2=0 Then x2=1 EndIf
+            EndIf 
+  
+            Print #1,"comienzo en X2 ";X2
+FILEFLUSH(-1)
+            For i3 As UShort =x1   To x2-1  
+              Tracknuevo(i3,y1).nota  =181 
+              Tracknuevo(i3,y1).dur   =0 
+              Tracknuevo(i3,y1).vol   =0 
+              Tracknuevo(i3,y1).pan   =0 
+              Tracknuevo(i3,y1).pb    =0 
+              Tracknuevo(i3,y1).patch =0
+              Tracknuevo(i3,y1).onoff =0
+            Next i3
+        Tracknuevo(x2,y1).nota=Track(ntk).trk(x1,y1).nota
+        Tracknuevo(x2,y1).dur=Track(ntk).trk(x1,y1).dur
+        Tracknuevo(x2,y1).vol=Track(ntk).trk(x1,y1).vol
+        Tracknuevo(x2,y1).pan=Track(ntk).trk(x1,y1).pan
+        Tracknuevo(x2,y1).pb =Track(ntk).trk(x1,y1).pb
+        Tracknuevo(x2,y1).patch=Track(ntk).trk(x1,y1).patch
+        Tracknuevo(x2,y1).onoff=Track(ntk).trk(x1,y1).onoff
+       ultimoY1off1=0
+       ultimoX2off1=0  
+       ultimoY1on2=y1
+          EndIf
+
+'-----------------  
+        
+        ''x2 de l onoff=2
+        x2=x1*factor
+        If x2=0 Then x2=1 EndIf
+        Tracknuevo(x2,y1).nota=Track(ntk).trk(x1,y1).nota
+        Tracknuevo(x2,y1).dur=Track(ntk).trk(x1,y1).dur
+        Tracknuevo(x2,y1).vol=Track(ntk).trk(x1,y1).vol
+        Tracknuevo(x2,y1).pan=Track(ntk).trk(x1,y1).pan
+        Tracknuevo(x2,y1).pb =Track(ntk).trk(x1,y1).pb
+        Tracknuevo(x2,y1).patch=Track(ntk).trk(x1,y1).patch
+        Tracknuevo(x2,y1).onoff=Track(ntk).trk(x1,y1).onoff
+       ultimoY1off1=0
+       ultimoX2off1=0  
+       ultimoY1on2=y1
+
+
+        Print #1,"x1, x2 ,Track(ntk).trk(x1,y1).dur ";x1, x2, Track(ntk).trk(x1,y1).dur
+FILEFLUSH(-1)
+     Else
+        If  Track(ntk).trk(x1,y1).dur =182 Then
+ 'copiamos final de secuencia
+           x2=x1*factor
+           finalsec=1
+        Tracknuevo(x2,y1).nota=Track(ntk).trk(x1,y1).nota
+        Tracknuevo(x2,y1).dur=Track(ntk).trk(x1,y1).dur
+        Tracknuevo(x2,y1).vol=Track(ntk).trk(x1,y1).vol
+        Tracknuevo(x2,y1).pan=Track(ntk).trk(x1,y1).pan
+        Tracknuevo(x2,y1).pb =Track(ntk).trk(x1,y1).pb
+        Tracknuevo(x2,y1).patch=Track(ntk).trk(x1,y1).patch
+        Tracknuevo(x2,y1).onoff=Track(ntk).trk(x1,y1).onoff
+  
+        EndIf 
+     EndIf 
+     If  Track(ntk).trk(x1,y1).onoff =1 Then
+        x2=x1*factor
+        Tracknuevo(x2,y1).nota=Track(ntk).trk(x1,y1).nota
+        Tracknuevo(x2,y1).dur=Track(ntk).trk(x1,y1).dur
+        Tracknuevo(x2,y1).vol=Track(ntk).trk(x1,y1).vol
+        Tracknuevo(x2,y1).pan=Track(ntk).trk(x1,y1).pan
+        Tracknuevo(x2,y1).pb =Track(ntk).trk(x1,y1).pb
+        Tracknuevo(x2,y1).patch=Track(ntk).trk(x1,y1).patch
+        Tracknuevo(x2,y1).onoff=Track(ntk).trk(x1,y1).onoff
+        
+       ultimoY1off1=y1
+       ultimoX2off1=x2  
+     EndIf
+
+  Next y1
+
+ 
+Next x1
+Print #1,"FIN DEL FOR "
+FILEFLUSH(-1)
+If finalsec=0 Then
+   Print #1,"x2 MaxPosnuevo "; x2, MaxPosnuevo
+   If ultimoY1off1=0 and ultimoX2off1=0 Then '' no hay off1 en la ultima nota  
+     x2=x2 + 3*PPQN
+     y1=ultimoY1on2
+        Tracknuevo(x2,y1).nota=0
+        Tracknuevo(x2,y1).dur=182
+        Tracknuevo(x2,y1).vol=0
+        Tracknuevo(x2,y1).pan=0
+        Tracknuevo(x2,y1).pb =0
+        Tracknuevo(x2,y1).patch=0
+        Tracknuevo(x2,y1).onoff=0
+   EndIf
+
+Else
+
+  If ultimoY1off1 > 0 and ultimoX2off1 >0 Then '' no hay off1 en la ultima nota  
+    x2=x2 + 6
+    y1=ultimoY1off1
+        Tracknuevo(x2,y1).nota=0
+        Tracknuevo(x2,y1).dur=182
+        Tracknuevo(x2,y1).vol=0
+        Tracknuevo(x2,y1).pan=0
+        Tracknuevo(x2,y1).pb =0
+        Tracknuevo(x2,y1).patch=0
+        Tracknuevo(x2,y1).onoff=0
+  EndIf
+
+EndIf
+MaxPosnuevo=x2
+MaxPos=x2
+pmTk(ntk).MaxPos=x2
+Print #1,"MaxPosnuevo  ";MaxPosnuevo
+fileflush(-1)
+''copiar TrackNuevo en Track
+copiaTrackPoliaTrackSec(TrackNuevo() ,ntk, MaxPosnuevo )
+
+fileflush(-1)
+
+  Exit Sub
+     
+ fail:
+     Dim errmsg As String
+
+     If  Err > 0 Then
+          errmsg = "FAIL Error ComprimirExpandirEjec " & Err & _
+          " in function " & *Erfn & _
+          " on line " & Erl & " " & ProgError(Err)
+          Print #1, errmsg
+          Print #1,"x1 x2 "; x1, x2
+     End If
+FILEFLUSH(-1)  
+
+End Sub
+
+
+'--------**********************
 Sub CambiaPPQNenRoll (ppqnViejo As Integer, ppqnNuevo As integer)
 
 Dim As Integer nuevaMaxpos = Maxpos * (ppqnNuevo/ppqnviejo)

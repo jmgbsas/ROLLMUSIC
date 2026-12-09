@@ -629,7 +629,7 @@ Print #1, " PPQN LEIDO DE ROLLMUSIC.INI NO CAMBIAMOS EL DEL ARCHIVO SI TIENE OTR
  Dim As Short rta
    rta=CargarTablaPPQN()
 Print #1, "CARGO PPQN DE TABLA ";rta
-   If RTA=0 Then
+   If RTA=0 Or rta<> PPQN Then
      LlenarDurXTick()
      GuardarTablaPPQN(PPQN)
    Else

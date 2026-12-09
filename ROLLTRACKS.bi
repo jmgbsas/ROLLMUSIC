@@ -1661,7 +1661,8 @@ pmTk(ntk).MaxPos=MaxPosnuevo
                Track(ntkrecibe).trk(i1,i2)=Trackpoli(i1,i2)
           Next i2
      Next i1
-
+Print #1,"SALE DE COPIA POLI A SEC"
+fileflush(-1)
 End Sub
 
 

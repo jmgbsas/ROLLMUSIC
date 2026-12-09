@@ -1,7 +1,6 @@
     Ayuda Prelimiar Básica RollMusic  
-     0.451 ENTRADA NOTAS NO SE VEIA LAS NOTAS MIENTRAS SE ENTRABAN"
-     0.450 FIX CANCELACION EN CTRL-M PASANDO MOUSE POR DEBAJO O ENCIMA DEL GRAFICO EJE Y"
-     0.449 colores para leer facil las notas, aviso de No conversion de PPQN "
+  0.452 una ejec convertida a Roll con N, se puede cambiar el PPQN tambien.  EL PPQN se puede agrandar o achicar en 
+  estos Roll desde ejecs
 -------------------------------------------------------------------------------------------------
      (TODO ESTA BAJO REVISON PARA LA NUEVA VERSION DE ROLLMUSIC CON TICKS, SE ADAPTAN DE A POCO
        Y FUNCIONAN BIEN PARA TICKS . faltan cambios, mejoras Y FIXES )
@@ -331,8 +330,11 @@
            SALTOS DE PANTALLA al aumentar los PPQN los ticks por negra, este programa en esta version 
            consume mas meoria y CPU por el grafico mas pesado, para evitarlo se ajusta tambien los 
            saltos de dibujo de pantalla. 
-           Actualmente por omision se dibuja una vez y se saltan 70 ciclos para dibujar de enuevo, 
+           Actualmente por omision se dibuja una vez y se saltan 50 ciclos para dibujar de enuevo, 
            se lo ajusta en  RollMusic.ini y tambien por menu Opciones item 19.0.
+           Una ejec convertida a Roll con N, tambien se puede le cambiar el PPQN tambien.  
+           EL PPQN se puede agrandar o achicar en   estos Roll desde ejecs
+
 
     III) USO: (ventana Roll Grafica)
     
